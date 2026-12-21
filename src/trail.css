@@ -1,0 +1,53 @@
+/* A transient scroll, outside the canvas. No animation over the reading surface. */
+#panel.tracing{align-items:center;justify-content:center;padding:18px 0;background:linear-gradient(#06060773,#060607d8 20%,#060607ed 80%,#06060773);backdrop-filter:blur(4px)}
+.tracing #box{width:min(1080px,94vw);max-height:100%;overflow:auto;box-shadow:none;background:transparent;border:0;padding:10px 20px;overscroll-behavior:contain}
+.tracing .sub{border:0;margin:0 0 10px;padding:0;gap:16px}
+#trailTitle{font-size:24px;letter-spacing:.25em;flex:initial}
+#trailClear{font-size:12px;color:#aaa}
+#trailTitle{margin-right:auto}
+#trailClear:hover{color:white}
+.tracing .pass{display:flex;align-items:center;position:relative;justify-content:center}
+.tracing .pass:before{content:'';pointer-events:none;position:absolute;left:0;right:0;top:calc(100% - 46px);height:1px;background:linear-gradient(90deg,transparent,#ffffff57 14%,#ffffff57 86%,transparent)}
+.tracing .pass>button{font:32px Georgia;width:40px;height:48px}
+#trailPaper{min-width:0;flex:1;overflow:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x}
+#mountains{position:relative;width:max-content;min-width:100%}
+#ridge{pointer-events:none}
+#trailPaper{mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+#stops{position:relative;display:flex;justify-content:center;gap:0}
+#stops i{display:none;position:absolute;bottom:45px;left:50%;transform:translateX(-50%);height:18px}
+#stops i svg{width:37px;height:18px;stroke-width:1.1;filter:drop-shadow(0 1px 2px black)}
+#stops [aria-pressed=true] i{display:block}
+#stops .longName{font-size:16px;max-height:calc(100% - 90px);text-wrap:balance}
+#stops button{border:0;flex:0 0 clamp(88px,11vw,134px);flex-direction:column;justify-content:flex-start;align-items:center;height:clamp(192px,35vh,312px);padding:6px 0 0;gap:0;color:#a8a7a4;background:none;position:relative}
+#stops button:focus-visible{outline:1px dotted #ffffff60;outline-offset:-4px}
+#stops span{font:20px/1.3 var(--song);writing-mode:vertical-rl;letter-spacing:.09em;max-height:calc(100% - 76px);max-width:3.8em;overflow:hidden}
+#stops small{position:absolute;bottom:8px;font:14px var(--song);white-space:nowrap}
+#stops button:after{content:'';position:absolute;width:1px;bottom:41px;height:11px;background:currentColor}
+#stops [aria-current] small{color:#eee}
+#stops [aria-pressed=true]:after{height:1px;width:26px;bottom:46px;background:white}
+#stops button:hover,#stops [aria-pressed=true]{color:white;background:linear-gradient(transparent,#ffffff0d 80%,transparent)}
+#stops [aria-pressed=true] span{font-weight:650}
+#trailSummary{text-align:center;font:16px/1.6 var(--song);margin:24px auto 16px}
+#trailLabel{font-size:14px;letter-spacing:.11em;color:#c6c5c1}
+#trailQuote{margin-top:6px;font-size:clamp(18px,2.3vw,27px);letter-spacing:.09em;min-height:1.7em;text-wrap:balance}
+.trailFoot{display:flex;justify-content:center;gap:38px}
+.trailFoot button{font:16px var(--song);letter-spacing:.11em;color:#eee;border-bottom:1px solid #ffffff85;padding:4px 7px}
+@media(max-width:740px){
+ .tracing #box{padding-inline:0}
+ .tracing .sub{padding-inline:8px;gap:6px}
+ .tracing .pass>button{min-width:24px;width:24px}
+ #stops button{flex-basis:clamp(80px,26vw,105px)}
+ #stops span{font-size:17px}
+ #trailSummary{margin:13px auto}
+ #trailLabel{font-size:13px}
+
+ #trailTitle{font-size:19px}
+}
+@media(max-width:475px){
+ #trail{min-width:28px}
+ footer.chrome .flex{gap:1px}
+ #recall{gap:3px}
+ #clear{font-size:11px}
+}
+@media(max-width:365px){#recall{font-size:0;gap:0}#undo{min-width:26px}footer.chrome{padding-inline:3px}}
+@media(max-height:486px){#stops button{height:150px}#stops span,#stops .longName{font-size:14px}#trailSummary{margin:6px auto}.tracing .sub{margin:0}#trailQuote{font-size:17px}}
