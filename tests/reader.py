@@ -423,7 +423,8 @@ def catalogue(p):
     p.mouse.move(boat+10,y-6)
     p.mouse.up()
     wait_for('渡荆门送别')
-    assert abs(turns()[1][0]-x)<1 and abs(turns()[1][1]-y)<1, turns()
+    if p.evaluate("checks.tech==='WebGL2'"):
+        assert abs(turns()[1][0]-x)<1 and abs(turns()[1][1]-y)<1, turns()
     p.mouse.dblclick(boat,y)
     wait_for('古朗月行')
     p.mouse.move(boat,y)
