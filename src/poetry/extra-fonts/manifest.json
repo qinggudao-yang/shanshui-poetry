@@ -1,0 +1,35 @@
+[
+  {
+    "id": "huotype",
+    "family": "JSHuo",
+    "label": "活字仿宋",
+    "file": "huotype.woff2",
+    "license": "huotype-OFL.txt",
+    "fallback": "ShanshuiFang,ShanshuiNoto",
+    "scale": 1.0,
+    "displayScale": 1.035,
+    "source": "https://github.com/Warren2060/ChillMovableType/releases/tag/HuoFangSongv0.100"
+  },
+  {
+    "id": "kxi",
+    "family": "JSKe",
+    "label": "康熙刻本",
+    "file": "kxi.woff2",
+    "license": "kxi-OFL.txt",
+    "fallback": "ShanshuiQiji,ShanshuiFang,ShanshuiNoto",
+    "scale": 0.985,
+    "displayScale": 1.015,
+    "source": "https://github.com/fangquinlan/kangxi-1716/releases/tag/v0.100"
+  },
+  {
+    "id": "chankai",
+    "family": "JSChan",
+    "label": "正楷",
+    "file": "chankai.woff2",
+    "license": "chankai-OFL.txt",
+    "fallback": "ShanshuiKai,ShanshuiNoto",
+    "scale": 1.045,
+    "displayScale": 1.065,
+    "source": "https://github.com/Warren2060/Chillkai/releases/tag/v2.000"
+  }
+]

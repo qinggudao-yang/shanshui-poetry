@@ -1,0 +1,397 @@
+#returnToInk {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  bottom: 64px;
+  font: 16px ShanshuiNoto, var(--song);
+  padding: 7px 16px;
+  color: var(--accent);
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The title and the fold share a fixed edge. Only the inner leaf scrolls. */
+#studio {
+  --desk: ShanshuiNoto, var(--song);
+  --caption: ShanshuiFang, ShanshuiNoto, var(--song);
+  --rule: color-mix(in srgb, var(--dim) 39%, transparent);
+  --mineral: color-mix(in srgb, var(--accent) 88%, var(--iv));
+  --hairline: linear-gradient(90deg, transparent, var(--line) 12%, var(--rule) 48%, var(--line) 88%, transparent);
+  --measure: 15px/1.25 Cambria, 'Times New Roman', serif;
+  position: fixed;
+  isolation: isolate;
+  z-index: 5;
+  left: clamp(16px, 1.7vw, 42px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(clamp(352px, 23vw, 384px), calc(100vw - 32px));
+  height: min(672px, calc(100dvh - 60px));
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(22px, 1.7vw, 30px);
+  font: 15px/1.5 var(--desk);
+  color: var(--iv);
+  outline: 0;
+  border-radius: 2px;
+  background:
+    linear-gradient(122deg, color-mix(in srgb, var(--accent) 4%, transparent), transparent 44%),
+    color-mix(in srgb, var(--card) 80%, transparent);
+  backdrop-filter: blur(8px) saturate(.88);
+  box-shadow: 0 22px 70px -17px var(--shadow), 0 4px 14px -6px var(--shadow);
+  overscroll-behavior: none;
+}
+#studio[hidden] {
+  opacity: 0;
+  translate: -54px 0;
+  pointer-events: none;
+}
+#studio :is(header, footer, .deskGroup, .sectionHead), #scaleLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#studio header {
+  flex: 0 0 76px;
+  background: var(--hairline) bottom / 100% 1px no-repeat;
+}
+#deskTitle {
+  flex: none;
+  font: 32px/1 ShanshuiBrush, var(--caption);
+  letter-spacing: .1em;
+}
+#deskTabs {
+  display: flex;
+  height: 100%;
+  gap: clamp(10px, 1.2vw, 22px);
+}
+#studio button {
+  position: relative;
+  min-height: 34px;
+  padding: 3px 0;
+  background: none;
+  color: var(--btn);
+  white-space: nowrap;
+  letter-spacing: .065em;
+  transition: color .15s ease;
+}
+#studio button:is(:hover, :focus-visible) { color: var(--btn-hi) }
+#studio :is(button, input):focus-visible {
+  outline: 1px solid var(--mineral);
+  outline-offset: -1px;
+}
+#studio #deskTabs button { font: 18px var(--caption); letter-spacing: .09em }
+#studio #foldDesk { color: var(--dim); margin-right: -7px }
+#studio #foldDesk svg { stroke-width: 1.2 }
+#studio #foldDesk:hover { color: var(--seal) }
+#studio :is(#deskTabs, .deskOptions, #letterChoice) [aria-pressed=true],
+#studio #deskRoles [aria-current=true] { color: var(--mineral) }
+#deskTabs button::after, #studio .deskOptions button::after {
+  position: absolute;
+  content: '';
+  bottom: 0;
+  left: 50%;
+  width: 2.2em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--mineral) 18% 78%, transparent);
+  transform: translateX(-50%) scaleX(0);
+  transition: transform .2s ease-out;
+}
+#studio :is(#deskTabs, .deskOptions) [aria-pressed=true]::after {
+  transform: translateX(-50%) scaleX(1);
+}
+#studio .deskOptions button::after { bottom: 0; width: 1.35em }
+#deskScroll {
+  flex: auto;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  margin: 0 -14px;
+  padding: 0 14px;
+  overscroll-behavior: none;
+}
+#studio section {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  width: auto;
+  padding: 15px 0 11px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+#studio .deskOptions {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+}
+#studio .deskOptions button {
+  flex: 1;
+  min-height: 36px;
+  font-size: 15px;
+}
+#studio .deskGroup, #scaleLine {
+  gap: 13px;
+  margin: 8px 0;
+  color: var(--dim);
+}
+#studio .deskGroup > span, #scaleLine > span {
+  width: 44px;
+  letter-spacing: .15em;
+  flex-shrink: 0;
+}
+#studio .deskGroup .deskOptions { flex: 1 }
+#studio .deskGroup .deskOptions button { letter-spacing: .035em }
+#studio #deskMap { justify-content: space-evenly }
+#studio .sectionHead {
+  font: 14px var(--caption);
+  letter-spacing: .1em;
+  color: var(--dim);
+  margin: 6px 0 3px;
+  padding-top: 16px;
+  background: var(--hairline) top / 100% 1px no-repeat;
+}
+
+/* The full width belongs to the ruler. The quieter line above it pairs
+   each layer's ink switch with a pair of fixed-width, wheelable readings. */
+#layers {
+  background: var(--hairline) bottom / 100% 1px no-repeat;
+  padding: 2px 0 11px;
+  margin-bottom: 3px;
+}
+#layers > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  grid-template-rows: 34px 25px;
+  padding-block: 4px;
+}
+#studio #layers button {
+  justify-self: start;
+  color: var(--dim);
+  font: 17px var(--desk);
+  gap: 11px;
+  padding-inline: 3px;
+  letter-spacing: .14em;
+}
+#layers button::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--line-strong);
+  transform: rotate(45deg);
+}
+#studio #layers button[aria-pressed=true] { color: var(--iv) }
+#layers button[aria-pressed=true]::before {
+  background: var(--mineral);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--card);
+}
+.zoomValues {
+  display: grid;
+  grid-template-columns: 5.2ch 1.8ch 5.2ch;
+  align-items: center;
+  font: var(--measure);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--btn);
+}
+.zoomValues::before {
+  content: '';
+  background: var(--rule);
+  width: 100%;
+  height: 1px;
+  grid-column: 2;
+  grid-row: 1;
+}
+.zoomValue {
+  grid-row: 1;
+  text-align: center;
+  line-height: 32px;
+  min-width: 48px;
+  cursor: ns-resize;
+  transition: color .15s;
+}
+.zoomValue[data-edge=min] { grid-column: 1; justify-self: end }
+.zoomValue[data-edge=max] { grid-column: 3; justify-self: start }
+.zoomValue:hover { color: var(--mineral) }
+.zoomRail {
+  --track: color-mix(in srgb, var(--mineral) 64%, transparent);
+  position: relative;
+  grid-column: 1 / -1;
+  margin-inline: 7px;
+  align-self: stretch;
+  cursor: ew-resize;
+  touch-action: none;
+  background:
+    linear-gradient(90deg, var(--line) var(--min), var(--track) var(--min) var(--max), var(--line) var(--max))
+      0 50% / 100% 1px no-repeat;
+}
+.zoomRail::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 5px) 0 auto;
+  height: 10px;
+  background:
+    linear-gradient(to right, var(--rule) 1px, transparent 1px) left center / 12.5% 9px repeat-x,
+    linear-gradient(to right, var(--line) 1px, transparent 1px) left center / 3.125% 4px repeat-x;
+  pointer-events: none;
+}
+.zoomThumb {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  width: 22px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  outline: none;
+}
+.zoomThumb[data-edge=min] { left: var(--min) }
+.zoomThumb[data-edge=max] { left: var(--max) }
+.zoomThumb::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--mineral);
+  transition: background-color .16s, box-shadow .16s;
+}
+.zoomThumb:focus-visible::before, .zoomThumb:hover::before,
+.zoomRail[data-drag=min] [data-edge=min]::before, .zoomRail[data-drag=max] [data-edge=max]::before {
+  background: var(--mineral);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mineral) 16%, transparent);
+}
+#layers [data-enabled=false] :is(.zoomRail, .zoomValues) {
+  opacity: .38;
+  pointer-events: none;
+}
+#studio footer {
+  flex: 0 0 60px;
+  font-size: 14px;
+  background: var(--hairline) top / 100% 1px no-repeat;
+}
+#studio #resetDesk { color: var(--dim); margin-right: auto }
+#studio #saveMine { color: var(--mineral); margin-left: 20px }
+#studio #applyMine:disabled { opacity: .46 }
+
+#deskRoles, #letterChoice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+#deskRoles {
+  padding: 8px 0 11px;
+  background: var(--hairline) bottom / 100% 1px no-repeat;
+}
+#studio :is(#deskRoles, #letterChoice) button {
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px 0;
+}
+#studio #deskRoles button { height: 48px }
+#deskRoles span, #letterChoice span {
+  font: 13px/1.25 var(--caption);
+  letter-spacing: .04em;
+  color: var(--dim);
+}
+#studio #deskRoles [aria-current=true] span,
+#studio #letterChoice [aria-pressed=true] span { color: var(--mineral) }
+#deskRoles b, #letterChoice b { font-weight: 400; line-height: 1.15 }
+#letterChoice {
+  padding: 9px 0 5px;
+  flex: 1;
+  grid-auto-rows: minmax(51px, 1fr);
+}
+#letterChoice button::before, #deskRoles button::before {
+  content: '';
+  position: absolute;
+  inset: 13% auto 13% 0;
+  width: 1px;
+  background: linear-gradient(transparent, var(--mineral), transparent);
+  transform: scaleY(0);
+  transition: transform .15s ease-out;
+}
+#studio :is(#letterChoice, #deskRoles) :is([aria-pressed=true], [aria-current=true], button:hover)::before {
+  transform: scaleY(1);
+}
+#scaleLine { gap: 3px }
+#scaleLine input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  height: 34px;
+  background:
+    linear-gradient(to right, var(--mineral) var(--mark), var(--line) var(--mark)) center/100% 1px no-repeat;
+  cursor: pointer;
+}
+#scaleLine input::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  background: var(--card);
+  border: 1px solid var(--mineral);
+  border-radius: 50%;
+}
+#scaleLine input::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--mineral);
+  border-radius: 50%;
+  background: var(--card);
+}
+#scaleLine button { font: 17px var(--desk) }
+#studio #scaleDefault {
+  font: var(--measure);
+  font-variant-numeric: lining-nums tabular-nums;
+  min-width: 41px;
+  color: var(--mineral);
+}
+#studio :is(#lookAtMap, #sampleNow, #showExample) {
+  align-self: center;
+  color: var(--mineral);
+  font-size: 15px;
+  letter-spacing: .06em;
+  max-width: 100%;
+  white-space: normal;
+  text-wrap: balance;
+}
+#leafSample {
+  flex: auto;
+  min-height: 224px;
+  position: relative;
+  margin: 14px 0 9px;
+  background: var(--hairline) top / 100% 1px no-repeat;
+  overflow: hidden;
+}
+#studio #deskPage .deskGroup:first-child { margin-top: 0 }
+#toStudio { margin-right: auto }
+@media (prefers-reduced-motion: no-preference) {
+  #studio:not([data-still]) {
+    transition: translate .32s cubic-bezier(.19, .84, .2, 1), opacity .21s ease, display .32s allow-discrete;
+  }
+  @starting-style {
+    #studio:not([hidden]) { opacity: 0; translate: -54px 0 }
+  }
+  #studio:not([data-still]) section { animation: revealInk .18s ease-out }
+  @keyframes revealInk { from { opacity: .32; translate: -4px 0 } }
+}
+@media (max-height: 735px) {
+  #studio { height: calc(100dvh - 36px) }
+  #studio header { flex-basis: 58px }
+  #studio footer { flex-basis: 48px }
+  #studio section { padding: 9px 0 }
+  #layers > div { padding-block: 1px }
+  #letterChoice { grid-auto-rows: minmax(48px, 1fr) }
+}
+@media (max-width: 395px) {
+  #studio { left: 9px; width: calc(100vw - 18px); padding-inline: 16px }
+  #deskTitle { font-size: 26px }
+  #deskTabs { gap: 10px }
+  #studio #deskTabs button { font-size: 16px }
+  #studio .deskOptions button { font-size: 14px }
+  #studio .deskGroup > span, #scaleLine > span { width: 34px }
+  #studio .deskGroup { gap: 6px }
+}

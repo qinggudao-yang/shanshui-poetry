@@ -4,3 +4,10 @@ dist/
 .venv/
 .DS_Store
 Thumbs.db
+node_modules/
+.artifacts/
+proof/
+
+experiments/
+.codex-*.md
+.codex-progress.md

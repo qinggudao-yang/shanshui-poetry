@@ -1,0 +1,59 @@
+<aside id="studio" role="dialog" aria-labelledby="deskTitle" tabindex="-1" hidden>
+  <header>
+    <h2 id="deskTitle">排印</h2>
+    <div id="deskTabs" role="group" aria-label="排印设置">
+      <button data-pane="map" aria-controls="deskMap">卷面</button
+      ><button data-pane="type" aria-controls="deskType">字体</button
+      ><button data-pane="page" aria-controls="deskPage">诗页</button>
+    </div>
+    <button id="foldDesk" aria-label="关闭排印" title="收起排印　U">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16"/></svg>
+    </button>
+  </header>
+  <div id="deskScroll">
+    <section id="deskMap">
+      <div id="views" class="deskOptions" role="group" aria-label="卷面预设"></div>
+      <div class="deskGroup">
+        <span>方向</span>
+        <div id="mapDir" class="deskOptions" role="group" aria-label="卷面方向"></div>
+      </div>
+      <div class="sectionHead"><span>卷面内容</span><span>显示倍率</span></div>
+      <div id="layers"></div>
+      <div class="deskGroup">
+        <span>底色</span>
+        <div id="atmos" class="deskOptions" role="group" aria-label="底色"></div>
+      </div>
+      <button id="lookAtMap" hidden>返回卷面</button>
+    </section>
+    <section id="deskType" hidden>
+      <div id="pairings" class="deskOptions" role="group" aria-label="字体搭配"></div>
+      <div id="deskRoles" role="group" aria-label="选字位置"></div>
+      <div id="letterChoice" role="group" aria-label="字体"></div>
+      <button id="sampleNow"></button>
+    </section>
+    <section id="deskPage" hidden>
+      <div class="deskGroup">
+        <span>方向</span>
+        <div id="pageDir" class="deskOptions" role="group" aria-label="诗页方向"></div>
+      </div>
+      <div class="deskGroup">
+        <span>排法</span>
+        <div id="lineStyle" class="deskOptions" role="group" aria-label="排法"></div>
+      </div>
+      <div id="scaleLine" role="group" aria-label="正文字号">
+        <span>字号</span>
+        <button aria-label="减小字号">−</button>
+        <input id="verseScale" aria-label="正文字号" type="range" min="75" max="135" step="5" />
+        <button aria-label="增大字号">＋</button>
+        <button id="scaleDefault" title="恢复字号"></button>
+      </div>
+      <div id="leafSample" aria-label="正文试排"></div>
+      <button id="showExample"></button>
+    </section>
+  </div>
+  <footer>
+    <button id="resetDesk">恢复默认</button><button id="applyMine">我的搭配</button
+    ><button id="saveMine">保存搭配</button>
+  </footer>
+</aside>
+<button id="returnToInk" hidden></button>

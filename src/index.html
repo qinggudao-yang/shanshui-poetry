@@ -2,141 +2,238 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#060607">
-<title>字里山河</title>
+<meta name="theme-color" content="#071025">
+<title>云深知处</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='black'/%3E%3Cg stroke='white' fill='none'%3E%3Ccircle cx='16' cy='16' r='11'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='6' transform='rotate(40 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='6' transform='rotate(-40 16 16)'/%3E%3C/g%3E%3C/svg%3E">
+<!--VERSE_FONTS-->
 <style>
+.font-choice{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;color:var(--dim);font:14px var(--song)}
+.font-choice button{padding:6px 12px;min-height:40px;color:var(--btn);border-bottom:1px solid transparent}
+.font-choice button:hover{color:var(--iv)}
+.font-choice button[aria-pressed=true]{color:var(--iv);border-color:var(--accent)}
+@media(max-width:430px){.font-choice button{padding-inline:5px}.font-choice{gap:5px}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{color-scheme:dark;--iv:#f4f3f0;--dim:#b2b2b2;--song:"Noto Serif SC","Source Han Serif SC","STZhongsong","Songti SC",serif;--hei:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060607;color:var(--iv);font:14px var(--hei);user-select:none}
+:root{color-scheme:dark;--bg:#071025;--bg-soft:#071025fa;--bg-clear:#07102500;--iv:#e2e8ef;--brand:#faf9f6;--btn:#c9c9ca;--btn-hi:#ffffff;--dim:#b2b2b2;--muted:#8a8a8e;--hover-bg:#ffffff15;--line:#ffffff33;--line-strong:#ffffff66;--card:#101011f8;--card-border:#ffffff45;--toast-bg:#131314;--backdrop:rgba(0,0,0,.52);--search-backdrop:#03030340;--trace-bg:linear-gradient(#06060773,#060607d8 20%,#060607ed 80%,#06060773);--shadow:#00000088;--accent:#f4f3f0;--seal:#ecebe6;--song:"Noto Serif SC","Source Han Serif SC","STZhongsong","Songti SC",serif;--hei:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--iv);font:14px var(--hei);user-select:none;transition:background-color .24s,color .24s}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #scene{pointer-events:none}
 #front{outline:none;cursor:grab}
 button,input{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;outline:none}
-button{cursor:pointer;color:#c9c9ca;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:35px;min-height:35px;transition:background .18s,color .18s;padding:4px}
-button:hover,button:focus-visible{color:white;background:#ffffff15}
-button:focus-visible,input:focus-visible{outline:1px solid #fff;outline-offset:3px}
-button.on{color:white;box-shadow:inset 0 -1px #eee}
+button{cursor:pointer;color:var(--btn);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:35px;min-height:35px;transition:background .18s,color .18s,border-color .18s;padding:4px}
+button:hover,button:focus-visible{color:var(--btn-hi);background:var(--hover-bg)}
+button:focus-visible,input:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+button.on{color:var(--btn-hi);box-shadow:inset 0 -1.5px var(--accent)}
 button:active{transform:scale(.96)}
 button[disabled]{opacity:.3;pointer-events:none}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .flex{display:flex;align-items:center;gap:7px}
-.chrome{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;padding:0 clamp(16px,2.2vw,46px);transition:opacity .3s,transform .36s;z-index:2}
-.chrome>div{pointer-events:auto}
-header{top:0;height:76px;padding-bottom:16px!important;background:linear-gradient(#060607ff,#060607fa 55%,transparent)}
-footer{bottom:0;height:69px;padding-top:15px!important;background:linear-gradient(transparent,#060607fa 52%,#060607)}
-.brand{color:#faf9f6;font:600 22px var(--song);letter-spacing:.19em;gap:10px;padding-left:0}
-.brand svg{width:30px;height:30px;stroke-width:1.1}
-
-.tool{font-size:13px;letter-spacing:.08em;padding:5px 8px;min-height:34px}
-.rule{height:15px;width:1px;background:#ffffff38;margin:0 5px}
-
-
-#home{font-variant-numeric:tabular-nums;min-width:56px;font-size:13px}
-#find{padding-right:6px}
-kbd{font:12px var(--hei);color:#bbb;display:inline-block;padding:1px 5px;min-width:19px;border:1px solid #ffffff38;border-radius:4px;line-height:16px;text-align:center}
-#toast{z-index:7;opacity:0;pointer-events:none;position:fixed;padding:9px 17px;bottom:78px;left:50%;font-size:13px;letter-spacing:.045em;transform:translate(-50%,6px);background:#131314;box-shadow:0 0 0 1px #ffffff29,0 8px 27px #0008;transition:.2s;max-width:90vw;width:max-content}
+kbd{font:12px var(--hei);color:var(--dim);display:inline-block;padding:1px 5px;min-width:19px;border:1px solid var(--line);border-radius:4px;line-height:16px;text-align:center}
+#toast{z-index:7;opacity:0;pointer-events:none;position:fixed;padding:9px 17px;bottom:78px;left:50%;font-size:13px;letter-spacing:.045em;transform:translate(-50%,6px);color:var(--iv);background:var(--toast-bg);box-shadow:0 0 0 1px var(--line),0 8px 27px var(--shadow);transition:.2s;max-width:90vw;width:max-content}
 #toast.visible{opacity:1;transform:translate(-50%,0)}
-#panel{position:fixed;z-index:6;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;background:rgba(0,0,0,.52);backdrop-filter:blur(6px);padding: min(11vh,100px) 16px 32px}
-#panel.searching{background:#03030340;backdrop-filter:none}
-section{width:min(560px,100%);border:1px solid #ffffff4a;background:#101011f9;box-shadow:0 14px 100px #0008;padding:24px 28px 26px;animation:in .23s ease}
+#panel{position:fixed;z-index:6;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;background:var(--backdrop);backdrop-filter:blur(6px);padding: min(11vh,100px) 16px 32px}
+section{width:min(560px,100%);border:1px solid var(--card-border);background:var(--card);box-shadow:0 14px 100px var(--shadow);padding:24px 28px 26px;animation:in .23s ease}
 @keyframes in{from{opacity:.2;transform:translateY(-6px)}}
 h2{margin:0;font:500 24px var(--song);letter-spacing:.09em;flex:1}
-.sub{border-bottom:1px solid #ffffff30;padding:0 0 15px;margin:0 0 12px}
+.sub{border-bottom:1px solid var(--line);padding:0 0 15px;margin:0 0 12px}
 
 
-p{color:#bababb}
+p{color:var(--dim)}
 p{font-size:12px;line-height:1.8}
-#query{width:100%;background:none;min-width:0;font:500 20px var(--song);padding:3px 6px}
-#query:focus-visible{outline:0}
-#matches,#records{max-height:52vh;overflow-y:auto}
-.row{display:flex;width:100%;padding:10px 7px;min-height:39px;align-items:center;text-align:left;gap:10px;justify-content:space-between;color:#ddd;cursor:pointer}
-.row span{font:500 16px var(--song)}
-.row i{font:12px var(--hei);color:#a3a3a5}
-.row.sel,.row:hover{background:#ffffff11;color:white}
-.row em{font-style:normal;color:#bbb;font-size:13px}
-small{font-size:12px;color:#adadad}
-#saved sup{font:11px var(--hei)}
-#splash{position:fixed;z-index:9;inset:0;background:#060607;display:grid;place-items:center;transition:opacity .5s;pointer-events:none;font:500 26px var(--song);letter-spacing:.5em}
+small{font-size:12px;color:var(--dim)}
+#saved sup{font:11px var(--hei);color:var(--seal)}
+#splash{position:fixed;z-index:9;inset:0;overflow:hidden;background:var(--bg);color:var(--brand);display:grid;place-items:center;transition:opacity .5s,background-color .3s,color .3s;pointer-events:none;font:500 24px var(--song)}
+#splash svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
+#splash span{position:absolute;white-space:nowrap;left:clamp(154px,33%,48%);top:39.5%;transform:translate(-50%,-50%);font:400 clamp(35px,3.55vw,80px) ShanshuiBrush,STKaiti,KaiTi,var(--song);letter-spacing:.26em;padding-left:.26em;transition:opacity .135s ease-out}
+#splash.ready,#splash.ready span{opacity:0;transition-duration:.16s}
+@media(prefers-reduced-motion:no-preference){#splash .glint{animation:firstLight 1.24s cubic-bezier(.22,.38,.32,1) both}}
+@keyframes firstLight{from{stroke-dashoffset:-.15;opacity:.25}42%{opacity:1}to{stroke-dashoffset:-.85;opacity:0}}
 .hideHUD .chrome{opacity:0;visibility:hidden}
 [hidden]{display:none!important}
-@media(max-width:1100px){.flex{gap:4px}.tool{font-size:12px}}
-@media(max-width:740px){.adaptive,.rule{display:none}.brand{font-size:18px;gap:5px}.brand svg{width:23px;height:23px}header{height:62px}footer{height:58px}.tool,button{padding:4px;gap:4px}.chrome{padding-inline:10px}section{padding:16px}}
+@media(max-width:740px){section{padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 
- @media(max-width:980px){}
- @media(max-width:740px){.chrome .flex{gap:2px}.chrome button{min-width:30px;padding:4px 2px}.chrome{padding-inline:7px}#sound{display:none}}
- @media(max-width:426px){#reset{display:none}#home{min-width:43px}#clear{font-size:11px}#map{display:none}}
- .preferences{margin-top:14px;display:grid;gap:12px}.preferences label{display:flex;align-items:center;gap:14px;font:13px var(--hei)}.preferences input{accent-color:#ddd;flex:1}.preferences output{width:38px;text-align:right}#autoPan.on{box-shadow:none}#autoPan:not(.on){opacity:.55;text-decoration:line-through}.chrome>div{pointer-events:none}.chrome button{pointer-events:auto}
-@media(max-width:740px),(pointer:coarse){#autoPan{display:none}}
-@media(max-width:1190px){}
-#path5{display:flex;align-items:center;gap:1px;pointer-events:auto}#path5[hidden],#pair5[hidden],#read5[hidden]{display:none}#path5 .pathNode{max-width:9em;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:14px var(--song);color:#c1c1c4;padding:5px}
-#path5 .pathNode:first-child{font:24px Georgia;padding-inline:9px;color:#fafafa}#path5 .pathNode:last-child{color:#fff;font-weight:600}
-#path5 .pathNode:nth-child(n+3)::before{content:"∕";font:13px Georgia;color:#888;padding-right:9px}
-#pair5[aria-pressed=true]{color:#fff;border-bottom-color:#fff}#pair5,#read5{border-bottom:1px solid #ffffff65;height:30px;font-size:13px;color:#ccc;padding:0 3px}
-@media(max-width:1180px){#path5 .pathNode{max-width:6.8em}}
-@media(max-width:760px){#path5 .pathNode{max-width:4.4em;padding:2px}#path5 .pathNode:first-child{padding-inline:4px}#pair5,#read5{font-size:12px}body:has(#path5:not([hidden])) header #probe,body:has(#path5:not([hidden])) header #sound,body:has(#path5:not([hidden])) header #saved{display:none}}
-@media(max-width:430px){body:has(#path5:not([hidden])) #brand,body:has(#path5:not([hidden])) #screen{display:none}}
-#path5 button{letter-spacing:.035em}.paper {background:#060607;filter:invert(1) sepia(.18) brightness(.95)}.paper #front{background:transparent}
-html{background:#060607}html:has(.paper){background:#efe9db}
-#pair5[hidden],#read5[hidden]{display:none}
-@media(max-width:1050px){#brand{font-size:19px}header.chrome{padding-inline:14px;gap:4px}body:has(#path5:not([hidden])) #sound{display:none}}
-@media(max-width:760px){header.chrome .flex{gap:4px}body:has(#path5:not([hidden])) #paper,body:has(#path5:not([hidden])) #screen{display:none}#path5 button{font-size:13px}}
-@media(max-width:435px){header.chrome {padding-inline:9px}header.chrome .tool,header.chrome button{padding-inline:4px;min-width:26px}#sound,#screen,#brand svg{display:none}#brand{letter-spacing:0}#path5 .pathNode{max-width:5em}}
-@media(max-width:365px){header.chrome #probe,body:has(#path5:not([hidden])) #brand{display:none}}
-
-header.chrome button {white-space:nowrap}
-@media(max-width:1110px){header.chrome .adaptive{display:none}header.chrome .flex{gap:3px}}
-@media(max-width:820px){header.chrome #screen{display:none}header.chrome .brand svg{display:none}}
-@media(max-width:540px){header.chrome .brand svg{display:none}header.chrome #sound,header.chrome #screen{display:none}}
-@media(max-width:380px){header.chrome .flex{gap:1px}header.chrome #path5 .pathNode{max-width:3.6em}header.chrome:has(#path5:not([hidden])) #panorama{display:none}}
-@media(max-width:341px){header.chrome:has(#path5:not([hidden])) #path5 button:not(:first-child){display:none}}
+ .preferences{margin-top:14px;display:grid;gap:12px}.preferences label{display:flex;align-items:center;gap:14px;font:13px var(--hei)}.preferences input{accent-color:var(--accent);flex:1}.preferences output{width:38px;text-align:right}#autoPan.on{box-shadow:none}#autoPan:not(.on){opacity:.7}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:11px 8px;margin:4px 0 19px}
+.swatch{position:relative;isolation:isolate;min-height:64px;justify-content:flex-end;padding-right:10px;border:1px solid var(--line-strong)}
+.swatch i,.swatch i svg{display:block;position:absolute;inset:0;width:100%;height:100%;stroke:none;pointer-events:none}
+.swatch span{position:relative;display:flex;align-items:center;gap:5px;flex-direction:row-reverse;pointer-events:none}
+.swatch b,.swatch small{writing-mode:vertical-rl;text-orientation:upright;font:500 17px/1.02 var(--song);letter-spacing:.16em;color:var(--proof-ink)}
+.swatch small{font:400 11px/1 var(--song);letter-spacing:.06em;color:var(--proof-sub);opacity:.83}
+.swatch:after{position:absolute;content:"";inset:auto 0 -5px;height:1px;transform:scaleX(0);background:var(--accent)}
+.swatch[aria-checked=true]:after{transform:scaleX(1)}
+.swatch[aria-checked=true]:before{content:"";position:absolute;width:5px;height:5px;inset:auto auto -7px 48%;background:var(--accent);transform:rotate(45deg);outline:2px solid var(--card)}
+.swatch .proof-drawing{transform-origin:28% 53%}
+@media(prefers-reduced-motion:no-preference){.swatch .proof-drawing{transition:transform .46s ease}.swatch:hover .proof-drawing,.swatch:focus-visible .proof-drawing{transform:scale(1.085)}.swatch:after{transition:transform .22s ease}}
+.swatch:hover,.swatch[aria-checked=true]{border-color:var(--accent)}
+#motion{border:1px solid var(--line);padding:6px 13px}
 
 /*TRAIL_STYLE*/
-#count[hidden]{display:none}
-.bindings{margin-top:19px;border-top:1px solid #ffffff25;color:#ccc;font-size:13px}
+/*CORNERS_STYLE*/
+/*STUDIO_STYLE*/
+/*SLIPS_STYLE*/
+.bindings{margin-top:19px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
 .bindings summary{cursor:pointer;padding:16px 0 4px}
 .bindings>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 32px;margin:16px 0 2px}
 .bindings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
 @media(max-width:470px){.bindings>div{gap:10px 12px}.bindings span{font-size:12px}}
-@media(max-width:590px){header .brand{font-size:16px;letter-spacing:.08em}body:has(#path5:not([hidden])) #brand{display:none}}
-@media(max-width:385px){header.chrome .brand{font-size:15px;letter-spacing:.04em}}
 </style></head>
 <body>
 <canvas id="scene"></canvas><canvas id="front" tabindex="0" role="application" aria-label="历代诗文选。用斜杠查找名家、篇名和诗句，问号打开偏好与快捷键。"></canvas>
 <header class="chrome">
-<div class="flex"><button class="brand" id="brand" title="回到全景"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.5"/><ellipse cx="16" cy="16" rx="5.8" ry="15" transform="rotate(54 16 16)"/><ellipse cx="16" cy="16" rx="5.8" ry="15" transform="rotate(-54 16 16)"/><circle cx="16" cy="16" r="1.5" fill="currentColor"/></svg>字里山河</button><nav id="path5" hidden aria-label="层级路径"></nav><button id="pair5" hidden class="tool" title="并读" aria-pressed="false">并读</button><button id="read5" hidden title="静读" class="tool">静读</button></div>
-<div class="flex">
-<button id="probe" class="tool" title="随卷" aria-label="随卷"><svg viewBox="0 0 24 24"><path d="M2 18h4q4 0 7-7t6-6h3m-4-3 4 3-4 3M2 6h4q2 0 4 3m4 7q2 3 5 3h3m-4-3 4 3-4 3"/></svg><span class="adaptive">随卷</span></button>
-<button id="panorama" class="tool" title="切换远景" aria-label="远景"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6M7 12h10M12 7v10"/></svg><span class="adaptive">远景</span></button>
-<button id="find" class="tool" aria-label="查找" title="查找"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.1"/><path d="m16 16 5 5"/></svg><span class="adaptive">查找</span></button>
-<button id="saved" aria-label="收藏" class="tool" title="收藏与连线"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="adaptive">收藏</span><sup></sup></button>
-<div class="rule"></div>
-<button id="paper" class="tool" aria-label="切换墨色或素纸" title="墨色与素纸"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path fill="currentColor" d="M12 3.3a8.7 8.7 0 0 0 0 17.4z"/></svg><span class="adaptive">素纸</span></button><button id="sound"  title="开启声音"></button>
-<button id="screen" title="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
-<button id="help" title="偏好与快捷键"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.06 2c-.98.7-1.56 1.12-1.56 2.5m0 3v.05"/></svg></button>
-</div></header>
-<footer class="chrome"><div class="flex">
-<button id="autoPan" class="tool" title="贴边移动" aria-label="贴边移动"><svg viewBox="0 0 24 24"><path d="M2 16V8m20 0v8M6 12h12m-4-4 4 4-4 4M10 8l-4 4 4 4"/></svg><span class="adaptive">贴边</span></button>
-<button id="pen" class="tool" title="画笔" aria-label="画笔"><svg viewBox="0 0 24 24"><path d="m4 16 13-13 4 4L8 20l-6 2zM14 6l4 4M4 16l4 4"/></svg><span class="adaptive">画笔</span></button>
-<button id="undo" hidden title="撤回上一笔" aria-label="撤回"><svg viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M4 11h9q8 0 8 8"/></svg></button>
-
-<button id="recall" class="tool" title="回想"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12z"/><circle cx="12" cy="12" r="3"/></svg>回想</button>
-<button id="trail" class="tool" title="回游" aria-label="回游" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M2 18c5-2 11 1 16-1s3-6-3-6H9C2 11 3 5 9 5h9m-3-3 3 3-3 3"/><path d="M2 15v6"/></svg><span class="adaptive">回游</span></button>
-<button id="clear" class="tool" hidden title="收回所有对照">收回</button>
-</div>
-
-<div class="flex"><button id="map" title="索引图" class="tool" aria-label="索引图"><svg viewBox="0 0 24 24"><path d="m2 6 7-3 7 3 6-3v15l-6 3-7-3-7 3zM9 3v15M16 6v15"/></svg></button><button id="less" title="缩小"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
-<button id="home" title="回到全景">100%</button>
-<button id="more" title="放大"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
-<div class="rule"></div>
-<button id="reset" title="回到全景"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg></button>
-</div></footer>
-<div id="panel" hidden><section role="dialog" aria-modal="true" aria-label="字里山河" id="box"></section></div>
-<div id="toast" role="status"></div><div id="splash">字里山河</div>
+  <nav class="corner north west" aria-label="卷首">
+    <button id="brand" class="scene" aria-label="回到全景"><b>云深知处</b><i aria-hidden="true">卷</i><span>全景</span></button>
+    <button id="probe" class="scene" aria-label="随卷">
+      <svg viewBox="0 0 94 52" aria-hidden="true">
+        <g class="wings">
+        <path class="solid" d="M6 10Q15 8 24 17L34 21Q39 20 43 16L47 8Q53 2 64 3Q56 5 53 10L49 17L43 20Q49 20 54 24L65 25L53 26L46 24Q40 21 35 25L22 25L29 22Q22 22 16 16Z"/>
+        <path d="M20 18L28 21M32 25L27 30M35 25L31 29M43 17L46 10M50 6L44 8" stroke-width=".8"/>
+        <path class="solid" d="M52 34Q62 32 68 38Q74 30 84 32Q76 32 71 39L65 40Q60 34 52 34M6 37Q13 35 17 39Q23 33 27 35L18 41Z" opacity=".72"/>
+        </g>
+        <path d="M0 28Q11 29 19 28M44 40H59M11 45L45 44" opacity=".42"/>
+      </svg><span>随卷</span>
+    </button>
+    <button class="moreInk" aria-label="展开阅读工具" aria-expanded="false" aria-controls="reading"></button>
+    <div id="reading" class="notes" hidden>
+      <div id="path5" hidden></div>
+      <button id="read5" hidden>静读</button>
+      <button id="pair5" hidden aria-pressed="false">并读</button>
+      <button id="pinWork" hidden aria-pressed="false">收藏</button>
+      <button id="saved" aria-label="收藏与连线" aria-haspopup="dialog">收藏夹<sup></sup></button>
+    </div>
+  </nav>
+  <nav class="corner north east" aria-label="纸墨与查找">
+    <button id="find" class="scene" aria-label="查找" aria-haspopup="dialog">
+      <svg viewBox="0 0 86 83" aria-hidden="true">
+        <path class="solid" d="M91 3L69 12L61 18L43 21L32 27L16 28L4 32L17 29L31 29L44 23L63 21L72 15L87 11Z"/>
+        <path d="M78 11L61 12L51 8L42 9M30 28L22 24L17 17M62 20L57 28L47 31L41 36M79 9L69 7L63 1M52 21L42 17L38 12"/>
+        <g class="petals"><path id="plum" d="M0 -1C-8 -9 5 -10 1 -1C6 -8 10 1 2 0C10 3 2 9 .5 1C0 10 -9 5 -1 1C-10 2 -7 -7 0 -1" transform="translate(41 10) scale(.62)"/>
+        <use href="#plum" x="10" y="19"/><use href="#plum" x="-22" y="9"/><use href="#plum" x="22" y="5"/>
+        <circle cx="11" cy="28" r="1.6"/><circle cx="55" cy="5" r="1.3"/><circle cx="40" cy="34" r="1.5"/></g>
+        <g class="lantern">
+          <path d="M30 28V37M25 38H35M24 39H36M25 59H35M27 60H33M30 60V70M28 63L27 72M32 63L33 72"/>
+          <path class="lit" d="M25 40C16 41 16 57 25 58H35C44 56 44 42 35 40Z"/>
+          <path d="M26 40C21 44 21 54 26 58M34 40C39 44 39 54 34 58M30 40V58M18 48H42M19 51H41" opacity=".71" stroke-width=".75"/>
+        </g>
+      </svg><span>查找</span>
+    </button>
+    <button id="paper" class="scene" aria-label="切换纸墨">
+      <svg viewBox="0 0 70 60" aria-hidden="true">
+        <g class="moon"><circle cx="36" cy="25" r="15.4" stroke-width=".8"/><path id="phase" class="solid" opacity=".8"/></g>
+        <g class="cloud"><path d="M1 32Q10 30 15 31T35 31M13 36H29M24 42Q36 40 47 41T68 39M43 45L59 44M51 22L63 21" stroke-width=".86"/></g>
+      </svg><span>玄墨</span>
+    </button>
+    <button class="moreInk" aria-label="展开偏好工具" aria-expanded="false" aria-controls="settings"></button>
+    <div id="settings" class="notes" hidden>
+      <button id="inkDesk" aria-haspopup="dialog" title="卷面、字体与诗页 (U)">排印</button>
+      <button id="help" aria-haspopup="dialog">偏好</button>
+      <button id="sound">声音</button>
+      <button id="screen">全屏</button>
+    </div>
+  </nav>
+</header>
+<footer class="chrome">
+  <nav class="corner south west" aria-label="笔墨与回游">
+    <button id="trail" class="scene" aria-haspopup="dialog" aria-label="回游">
+      <svg viewBox="0 0 93 64" aria-hidden="true">
+        <g transform="translate(5 3) rotate(-10 38 32)">
+          <path class="paper" d="M13 14Q44 23 67 12L71 44Q33 52 15 46Z"/>
+          <g class="scroll"><path class="paper" d="M8 11Q10 7 18 11L21 47Q17 51 11 48Z"/>
+          <path d="M9 11Q14 14 18 11M11 47Q14 44 21 47M13 12L16 45M15 13L18 44M11 9V5H14V9M15 49V54H18V49"/></g>
+          <path d="M64 12L68 45M23 19Q41 23 61 17M25 43Q43 47 64 42M24 38L31 35L35 30L40 34L49 26L56 34L60 33L63 35M35 30L36 34M49 26L48 32L45 34M51 30L53 35M31 39H47M43 41L60 39M56 24H61" opacity=".79"/>
+          <circle cx="39" cy="27" r="2.7" class="petals"/>
+          <path class="paper" d="M67 12Q71 7 76 10L80 43Q76 47 70 46Z"/>
+          <path d="M68 12Q73 14 76 10M71 13L74 42M74 13L77 41M71 45Q75 41 79 43M70 9L69 5L72 4L73 9M74 46L75 50H78L77 45"/>
+        </g>
+      </svg><span>回游</span>
+    </button>
+    <button id="pen" class="scene" aria-label="画笔" aria-pressed="false">
+      <svg viewBox="0 0 84 64" aria-hidden="true">
+        <path class="swash solid" d="M1 58Q7 53 26 54L11 56L43 56Q29 58 1 58"/>
+        <g class="brush">
+          <path d="M26 39L66 6L69 9L30 44ZM29 37L33 41M32 34L36 38M35 32L39 36M65 8L68 10M68 6C74 -3 80 3 69 8"/>
+          <path class="solid" d="M26 38Q17 39 15 46Q14 51 7 54Q28 52 31 43L28 40L19 47Z"/>
+          <path d="M25 38Q15 39 13 48M22 51L29 46"/>
+        </g>
+        <g opacity=".8"><path d="M43 48C43 43 72 41 75 47V51C74 57 44 59 43 53ZM43 48C45 54 75 53 75 47"/><ellipse cx="59" cy="47.4" rx="10" ry="2.1"/></g>
+      </svg><span>画笔</span>
+    </button>
+    <button class="moreInk" aria-label="展开笔墨工具" aria-expanded="false" aria-controls="writing"></button>
+    <div id="writing" class="notes" hidden>
+      <button id="recall">回想</button>
+      <button id="undo" hidden aria-label="撤回上一笔">撤笔</button>
+      <button id="clear" hidden aria-label="收回所有对照">收回</button>
+      <button id="autoPan" aria-label="贴边移动">贴边</button>
+    </div>
+  </nav>
+  <nav class="corner south east" aria-label="远近与索引">
+    <button id="map" class="scene" aria-label="索引图">
+      <svg viewBox="0 0 77 61" aria-hidden="true">
+        <path class="paper" d="M21 44H55V30H21Z"/>
+        <path d="M13 31Q24 31 38 18Q49 30 63 31Q52 36 38 32Q23 36 13 31ZM38 18V14M25 34V44M29 34V44M46 34V44M50 34V44M19 44H57M16 47H59M16 31Q30 32 38 19Q46 31 60 31M20 31Q32 29 38 20Q40 27 54 31M32 45L30 48M43 45L45 48"/>
+        <path class="lit" d="M34 35H42V43H34Z"/><path d="M38 35V43M34 39H42"/>
+        <path d="M0 50L14 49L24 47L49 49L67 50M3 54L44 52M46 55H69M58 37Q69 35 73 26M65 32L71 44M64 33L58 32M67 31L69 23M63 28L69 30M72 30L74 35"/>
+      </svg><span>索引</span>
+    </button>
+    <button id="panorama" class="scene" aria-label="远景" aria-description="地图上按住山峰向上拖近，向左拖远">
+      <svg viewBox="0 0 108 62" aria-hidden="true">
+        <circle class="sun" cx="40" cy="24" r="9"/>
+        <path class="solid" d="M7 48L24 34L30 35L48 21L58 26L66 19L71 26L78 27L101 46Z" opacity=".14"/>
+        <path d="M0 48L14 41L18 36L24 32L33 36L44 25L48 25L55 16L59 7L64 10L69 20L72 22L78 34L84 30L92 41L108 47M15 48L29 42L34 39L40 40L49 29L55 27L59 10L58 29L54 34L54 37L41 45M61 15L63 31L66 37M66 18L69 29L74 34M49 44L62 40L76 43L81 41L93 46M19 36L26 37L32 41M60 31L57 37M80 34L86 38"/>
+        <path d="M5 51L41 49M23 54H57M60 51L105 49M67 55L96 53M0 30L26 28M15 24H29M42 32L57 31M71 25L92 24" opacity=".61"/>
+      </svg><span>远景</span>
+    </button>
+    <button class="moreInk" aria-label="展开地图工具" aria-expanded="false" aria-controls="distance"></button>
+    <div id="distance" class="notes" hidden>
+      <button id="more" aria-label="放大">放大</button>
+      <button id="home" aria-label="回到全景">100%</button>
+      <button id="less" aria-label="缩小">缩小</button>
+    </div>
+  </nav>
+</footer>
+<!--STUDIO-->
+<div id="panel" hidden><section role="dialog" tabindex="-1" aria-modal="true" aria-label="云深知处" id="box"></section></div>
+<template id="slipMargin">
+  <div class="slipMargin">
+    <h2 id="slipTitle"></h2>
+    <svg class="slipSeal" viewBox="0 0 20 21" aria-hidden="true">
+      <path d="M2 2L17.7 1.5 18 19 2 18.5ZM5.6 5.4H14M4.6 9.1H15.5M9.1 9.4 5.1 15.2 14.6 14.6 12.1 11.8"/>
+    </svg>
+    <svg class="bamboo" aria-hidden="true" viewBox="0 0 112 250">
+      <g fill="none" stroke-width=".8">
+        <path d="M-7 253Q19 201 33 132T51 22M28 159Q43 122 71 108L91 90M36 117Q34 81 13 54M45 68Q56 44 78 34"/>
+        <path d="M-1 252L20 199 29 157M32 143L42 90M25 159L31 160M38 105L43 106M45 55L49 56M37 139L65 133"/>
+      </g>
+      <g fill="currentColor" stroke="none">
+        <path d="M48 50Q45 32 51 7Q51 40 48 50M55 52Q59 28 77 17Q62 38 55 52M61 46Q86 29 101 30Q70 43 61 46M72 37Q80 40 91 62Q77 48 72 37"/>
+        <path d="M30 86Q22 77 22 38Q26 44 30 86M24 72Q10 69 0 41Q15 53 24 72M29 84Q15 88 6 104Q14 86 29 84"/>
+        <path d="M51 122Q58 94 72 78Q68 100 51 122M62 114Q80 96 111 100Q83 101 62 114M72 107Q91 116 96 143Q82 125 72 107M74 106Q95 109 109 123Q84 114 74 106"/>
+        <path d="M40 138Q57 119 74 126Q51 130 40 138M52 135Q72 135 82 162Q63 145 52 135M49 136Q67 157 60 194Q53 149 49 136"/>
+        <path opacity=".65" d="M23 173Q17 142 0 126Q18 137 23 173M22 168Q17 155 17 129Q25 139 22 168M17 192Q33 169 40 166Q35 179 17 192"/>
+      </g>
+    </svg>
+  </div>
+</template>
+<div id="toast" role="status"></div><div id="splash"><svg viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="riverLight"><stop stop-color="currentColor" stop-opacity="0"/><stop offset=".25" stop-color="currentColor" stop-opacity=".34"/><stop offset=".45" stop-color="currentColor" stop-opacity=".85"/><stop offset=".61" stop-color="currentColor" stop-opacity=".63"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+    <path id="watercourse" pathLength="1" d="M-90 244C-40 269 43 246 95 254C147 263 180 279 221 294C262 309 297 346 342 343C387 339 458 295 491 272C524 249 506 213 540 205C574 198 647 207 698 227C749 246 787 312 844 322C901 332 972 315 1040 288"/>
+  </defs>
+  <g stroke="url(#riverLight)" stroke-linecap="round">
+    <path opacity=".45" stroke-width=".55" d="M-60 277C28 233 81 221 169 266S292 340 343 343C388 345 465 278 489 268C538 247 630 193 703 230S811 327 855 327Q949 329 1040 244"/>
+    <path opacity=".76" stroke-width=".43" d="M-80 291C22 240 70 240 134 260S261 330 315 327C400 321 482 298 507 257C531 217 647 212 697 227S818 310 856 320Q938 339 1050 273"/>
+    <path opacity=".48" stroke-width=".53" d="M65 247Q104 240 206 300C299 353 354 375 441 302C534 225 462 140 606 195S845 354 940 320"/>
+    <path opacity=".46" stroke-width=".9" stroke-dasharray=".2 4.3" d="M165 286C250 299 307 373 411 319C517 264 487 216 549 208C630 197 694 198 827 311"/>
+    <use href="#watercourse" opacity=".74" stroke-width=".84"/>
+    <use class="glint" href="#watercourse" stroke-width="1.35" stroke-dasharray=".082 1" stroke-dashoffset="-.18"/>
+  </g>
+</svg><span>云深知处</span></div>
+<template id="edition-data"><!--EDITION_DATA--></template>
+<template id="atlas-data"><!--ATLAS_DATA--></template>
 <script>
 /*APP*/
-</script></body>
+</script>
+<template id="lazy-fonts"><!--LAZY_FONTS--></template>
+</body>
 <!--
 /*CREDITS*/
 -->
