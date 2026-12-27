@@ -17,6 +17,8 @@ python build.py
 
 用浏览器直接打开 `dist/index.html`（或同步副本 `dist/云深知处.html`），整张地图、八色纸墨、诗页排印与木刻版画工作线程全部离线运行，零外链依赖。
 
+[下载最新版 v2.0.0-m8](https://github.com/qinggudao-yang/shanshui-poetry/releases/download/v2.0.0-m8/shanshui-poetry.html)
+
 [第一版 v1.0.0](https://github.com/qinggudao-yang/shanshui-poetry/releases/tag/v1.0.0) 保留原发布文件。当前主干（里程碑 `poetry-v2.0-m8`）在完整保留原选本与空间地图的基础上，提供：
 
 - **八套馆藏纸墨**：星汉（金银错彩）、飞雪（白茫茫真干净，含 GPU 飘雪）、云笺（雪纸松烟）、玄墨（乌金碑拓）、天青（汝窑雨过）、敦煌（藏经壁彩）、青绿（千里石青）、泥金（乌漆描金）。底色可选纯色或烟岚，减少动态时直接定位到全文。
