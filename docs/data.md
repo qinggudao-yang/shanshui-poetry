@@ -19,10 +19,10 @@
 
 下标从 0 开始。下阕起点为 0 或缺省表示不分阕。每篇最后一个分组必须包含末句。横屏以 2640 × 1360、竖屏以 1380 × 2640 为一个基本单元，13 个单元按周期拼接。句长以短分句为宜。
 
-运行 `node tools/pack.cjs` 生成 `data/layout.json`，再运行 `python build.py`。初始锚点用来定位各家，排版程序自动调整拥挤区域。水纹和题字共用流线坐标。地图脚本在 `src/currents.js`，重排所用的曲线在 `tools/rivers.js`。若改动河道走向，需同步两处。
+常规构建直接使用仓库中的布局。只有主动更新排版时才需要运行 node tools/pack.cjs，该命令会重新生成横竖两套坐标。排版工具与运行时共用 [rivers.js](../src/poetry/rivers.js) 的曲线，改动河道会同时影响留白与水纹。
 
 ## 字形缓存
 
-`data/atlas.gz` 只保存地图字形的灰度覆盖值。图集的字体版本和校验信息见 [atlas.json](../data/atlas.json)。更换选本、字形代码或缺失缓存时，页面会用设备字体现场排字。诗页始终通过浏览器绘制。
+`data/atlas.gz` 只保存地图字形的灰度覆盖值。图集的字体版本和校验信息见 [atlas.json](../data/atlas.json)。分层字形序列改变、排字规则版本改变或缺失缓存时，页面会用设备字体现场排字。诗页始终通过浏览器绘制。
 
 可选的重制命令为 `python tools/prepress.py /path/to/NotoSerifSC-VF.ttf`，需要可变字体 Noto Serif SC、Python 的 fonttools 与 playwright、Chrome 和支持 8192 像素纹理的 WebGL 2。检查字体版本与 [OFL](../licenses/OFL.txt) 对应后，再运行 `python build.py`。

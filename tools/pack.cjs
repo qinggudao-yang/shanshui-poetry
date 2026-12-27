@@ -1,5 +1,5 @@
 // Assign variable amounts of space to authors and poems on the same periodic surface.
-const fs=require('node:fs'), rivers=require('./rivers.js'), G=require('../data/books.json').flat(), old=require('../data/origin.json');
+const fs=require('node:fs'), rivers=require('../src/poetry/rivers.js').riverAtlas, G=require('../data/books.json').flat(), old=require('../data/origin.json');
 const {abs,max,min,cos,sin,floor,hypot,round,sqrt,PI}=Math;
 const mod=(x,m)=>x-m*floor(x/m),cl=(x,y)=>mod(x+5*y,13),fix=x=>round(x*100)/100;
 const owners=[];

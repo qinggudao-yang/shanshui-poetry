@@ -1,0 +1,207 @@
+﻿/* The reading surface ends at the paper edge. The map beyond stays in focus. */
+#cancel { font-size: 22px }
+#panel.slip {
+  --paper-text: ShanshuiNoto, var(--song);
+  --caption: ShanshuiFang, ShanshuiNoto, var(--song);
+  --rule: color-mix(in srgb, var(--dim) 39%, transparent);
+  --mineral: color-mix(in srgb, var(--accent) 88%, var(--iv));
+  padding: min(14vh, 146px) 16px 24px;
+  background: radial-gradient(ellipse at 50% 45%, transparent 44%, rgb(9 14 26 / .085));
+  backdrop-filter: none;
+  overscroll-behavior: contain;
+}
+.slip #box {
+  width: min(640px, 100%);
+  max-height: 100%;
+  min-height: min(220px, 100%);
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  padding: 0 33px 0 0;
+  overflow: hidden;
+  color: var(--iv);
+  border: 0;
+  border-radius: 2px;
+  outline: none;
+  box-shadow: 0 22px 70px -17px var(--shadow), 0 4px 14px -6px var(--shadow);
+  background:
+    linear-gradient(122deg, color-mix(in srgb, var(--accent) 4%, transparent), transparent 44%),
+    color-mix(in srgb, var(--card) 80%, transparent);
+  backdrop-filter: blur(16px) saturate(.78);
+  animation: none;
+}
+.slip #box::before, #studio::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .065;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 192 192' width='192' height='192' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.45 .8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23p)' d='M0 0h192v192H0z'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.slip #box::after, #studio::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --edge: linear-gradient(90deg, transparent, var(--rule) 12%, var(--line-strong) 42%, var(--rule) 84%, transparent);
+  background: var(--edge) top / 100% 1px no-repeat, var(--edge) bottom / 100% 1px no-repeat;
+}
+.slipMargin {
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 35px;
+  position: relative;
+}
+.slipMargin::after {
+  content: '';
+  position: absolute;
+  inset: 4% 0 5% auto;
+  width: 1px;
+  background: linear-gradient(transparent, var(--rule) 11%, var(--line) 44%, transparent 96%);
+}
+#slipTitle {
+  flex: none;
+  writing-mode: vertical-rl;
+  color: var(--iv);
+  font: 32px/1 ShanshuiBrush, var(--caption);
+  letter-spacing: .22em;
+}
+.slipSeal { color: var(--seal); width: 17px; height: 19px; margin-top: 9px; stroke-width: 1.6 }
+.bamboo {
+  position: absolute;
+  left: -1px;
+  bottom: -6px;
+  opacity: .37;
+  color: var(--dim);
+  width: 90%;
+  height: min(225px, 45%);
+  mask-image: linear-gradient(transparent, black 22%);
+}
+.slip .sub {
+  position: relative;
+  margin: 0 0 10px 25px;
+  gap: 16px;
+  border: 0;
+  padding: 27px 0 19px 15px;
+}
+.slip .sub::after {
+  position: absolute;
+  content: '';
+  inset: auto 0 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--rule), var(--line) 77%, transparent);
+}
+#query {
+  flex: 1;
+  min-width: 0;
+  font: 25px/1.6 var(--paper-text);
+  letter-spacing: .08em;
+  caret-color: var(--mineral);
+  outline: none;
+}
+#query::placeholder { font: 19px var(--caption); color: var(--dim) }
+#count, #savedSummary {
+  color: var(--dim);
+  font: 15px var(--caption);
+  letter-spacing: .09em;
+  white-space: nowrap;
+}
+#savedSummary { flex: 1; color: var(--iv); font-size: 17px }
+.slip #cancel, #records .flex > button:last-child {
+  font: 21px/1 var(--caption);
+  color: var(--dim);
+  background: none;
+}
+.slip #cancel:hover, #records .flex > button:last-child:hover { color: var(--mineral) }
+#matches, #records {
+  max-height: min(55vh, 580px);
+  margin: 0 -10px 26px 21px;
+  padding: 4px 11px 8px 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+  mask-image: linear-gradient(transparent, black 7px, black calc(100% - 14px), transparent);
+}
+.slip .row {
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5em 5.3em;
+  align-items: baseline;
+  padding: 12px 5px 12px 16px;
+  gap: 14px;
+  color: var(--iv);
+  background: none;
+  text-align: left;
+}
+.slip .row::before, .slip .row::after {
+  position: absolute;
+  content: '';
+  opacity: 0;
+  transition: opacity .14s;
+  pointer-events: none;
+}
+.slip .row::before {
+  inset: -6px 5% -6px 0;
+  background: radial-gradient(ellipse 78% 57% at 0% 50%, var(--hover-bg), transparent);
+}
+.slip .row::after {
+  inset: 23% auto 23% 1px;
+  width: 2px;
+  background: linear-gradient(transparent, var(--mineral) 16% 82%, transparent);
+}
+.slip .row:is(.sel, :focus-visible)::before,
+.slip .row:is(.sel, :focus-visible)::after,
+#records .row:hover::before, #records .row:hover::after { opacity: 1 }
+.slip .row:active { transform: translateY(1px) }
+.slip .row span {
+  min-width: 0;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  font: 18px/1.5 var(--paper-text);
+  letter-spacing: .06em;
+}
+.slip .row i, .slip .row small {
+  color: var(--dim);
+  font: 16px/1.5 var(--caption);
+  letter-spacing: .06em;
+}
+.slip .row i:first-of-type { font-size: 14px; text-align: center }
+.slip .row i:last-child { color: var(--btn) }
+.slip .row small { display: block; margin-top: 3px; font-size: 14px }
+.slip .row em { color: var(--mineral); font: inherit }
+.slip p { text-align: center; font: 16px/1.8 var(--caption); letter-spacing: .12em; margin: 18px 0 }
+#records .flex { gap: 0 }
+#records button svg { fill: var(--mineral); stroke: var(--mineral); opacity: .78; stroke-width: 1 }
+#records button:is(:hover, :focus-visible) svg { fill: transparent }
+#records .paired i { grid-column: 3 }
+.slip button:focus-visible { outline-offset: -2px }
+@media (prefers-reduced-motion: no-preference) {
+  .slip:not([data-still]) #box { animation: layPaper .38s cubic-bezier(.2,.85,.27,1.1) }
+  @keyframes layPaper {
+    from { opacity: 0; transform: translateY(-16px) }
+    72% { opacity: 1; transform: translateY(1px) }
+  }
+}
+@media (max-width: 620px), (max-height: 480px) {
+  #panel.slip { padding: 6vh 9px 12px }
+  .slip #box { grid-template-columns: 46px minmax(0, 1fr); padding-right: 11px }
+  .slipMargin { padding-top: 20px }
+  #slipTitle { font-size: 22px }
+  .slip .sub { margin-left: 9px; padding: 11px 0 10px 7px; gap: 5px }
+  #query { font-size: 20px }
+  #query::placeholder, #savedSummary { font-size: 15px }
+  #count { font-size: 13px }
+  #matches, #records { margin: 0 -6px 12px 5px; padding-right: 3px; max-height: 68vh }
+  .slip .row { grid-template-columns: minmax(0, 1fr) 3em 4.7em; padding: 10px 0 10px 9px; gap: 5px }
+  .slip .row span { font-size: 16px }
+  .slip .row i, .slip .row i:first-of-type { font-size: 13px }
+}
