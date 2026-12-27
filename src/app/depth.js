@@ -46,6 +46,7 @@ function clearDepth(record = true) {
     spread: 0,
     clean: false,
     resting: 0,
+    replacing: false,
     transitions: {},
     previous: null,
     save: null,

@@ -139,7 +139,9 @@ def verse_reading(p):
     g = p.evaluate
     def seek(quote):
         p.keyboard.press("/")
+        p.wait_for_function("document.activeElement?.id==='query'")
         p.fill("#query", quote)
+        p.wait_for_function("q=>document.querySelector('#matches .row.sel')?.textContent?.includes(q)", arg=quote)
         p.keyboard.press("Enter")
         try:
             p.wait_for_function("""q=>{
@@ -152,6 +154,10 @@ def verse_reading(p):
             print('reader page did not settle', quote, g("""q=>{
               const f=topScene?.(), a=f?.a;
               return {poem:a?.n,selected:f?.selected,selectedName:a?.k?.[f?.selected]?.n,
+                mode,active:document.activeElement?.id,
+                query:document.querySelector('#query')?.value,
+                matches:[...document.querySelectorAll('#matches .row')].slice(0,3).map(a=>a.textContent),
+                panelHidden:document.querySelector('#panel')?.hidden,
                 hasLine:!!f?.spots?.some(s=>s.kind==='line' && s.a?.n===q),
                 spots:f?.spots?.filter(s=>s.kind==='line').length,open:deep.open,
                 age:f&&now-f.created,ready:f?.ready,layout:!!f?.layout,

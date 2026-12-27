@@ -221,10 +221,16 @@ function tickDepth(advanceView) {
   d.box = null;
   const f = topScene();
   if (!f || !d.anchor || pointerState.peek || pointerState.hideNames || pointerState.inkMode) return;
+  // A search or catalogue visit replaces the page before the camera reaches
+  // the new anchor. Keep that handoff alive while the anchor is off-screen.
+  // Once the camera arrives, ordinary off-screen cleanup can resume.
+  if (d.replacing && motion.cam.x === motion.dest.x && motion.cam.y === motion.dest.y &&
+      motion.cam.z === motion.dest.z) d.replacing = false;
   const p = projectPoint(d.anchor.x, d.anchor.y);
   f.sway ??= clamp((p.px / viewState.W - 0.5) * 2, -1, 1);
   const b = d.box = setupLens(d, f, p, viewState, motion.now);
   if (
+    !d.replacing &&
     !f.entry?.closing && (f.entry?.progress ?? 1) >= 1 &&
     (abs(p.px - viewState.W / 2) > viewState.W * 0.5 + b.extentX * 0.24 ||
       abs(p.py - viewState.vY) > viewState.H * 0.5 + b.extentY * 0.32) &&
