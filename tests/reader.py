@@ -135,14 +135,30 @@ def check_lifecycle(p):
 
 def verse_reading(p):
     """Verify the actual canvas paint, including entry through a non-first line."""
+    from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
     g = p.evaluate
     def seek(quote):
         p.keyboard.press("/")
         p.fill("#query", quote)
         p.keyboard.press("Enter")
-        p.wait_for_function("""q=>topScene()?.a.k[topScene().selected]?.n===q &&
-           topScene().spots.some(s=>s.kind==='line' && s.a.n===q) &&
-           deep.open>.995 && now-topScene().created>720""", arg=quote)
+        try:
+            p.wait_for_function("""q=>{
+              const f=topScene?.(), a=f?.a;
+              return a?.k?.[f?.selected]?.n===q &&
+                f?.spots?.some(s=>s.kind==='line' && s.a.n===q) &&
+                f?.layout?.key && f.ready && deep.open>.995 && f.created!=null && now-f.created>720;
+            }""", arg=quote, timeout=20000)
+        except PlaywrightTimeoutError:
+            print('reader page did not settle', quote, g("""q=>{
+              const f=topScene?.(), a=f?.a;
+              return {poem:a?.n,selected:f?.selected,selectedName:a?.k?.[f?.selected]?.n,
+                hasLine:!!f?.spots?.some(s=>s.kind==='line' && s.a?.n===q),
+                spots:f?.spots?.filter(s=>s.kind==='line').length,open:deep.open,
+                age:f&&now-f.created,ready:f?.ready,layout:!!f?.layout,
+                entry:f?.entry?.progress,fonts:[...document.fonts].filter(x=>
+                  ['ShanshuiFang','ShanshuiNoto'].includes(x.family)).map(x=>[x.family,x.status])};
+            }""", quote), flush=True)
+            raise
 
     def assert_page_ink():
         # Inspect one settled frame. Capturing drawing operations also catches
@@ -223,7 +239,7 @@ def verse_reading(p):
     assert p.locator('#deskRoles b').nth(3).inner_text() == '马善政'
     choose(5,'fang')
     p.keyboard.press('Escape')
-    p.wait_for_timeout(440)
+    p.wait_for_function("[...document.fonts].some(f=>f.family==='ShanshuiFang' && f.status==='loaded')")
     assert_page_ink()
     seek("邅吾道兮洞庭")
     p.wait_for_function("[...document.fonts].some(f=>f.family==='ShanshuiNoto' && f.status==='loaded')")
