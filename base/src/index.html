@@ -17,17 +17,25 @@
     <span>空底座</span>
   </div>
   <nav class="seasons" aria-label="季候">
-    <button data-season="spring" aria-pressed="true">春</button>
-    <button data-season="summer" aria-pressed="false">夏</button>
-    <button data-season="autumn" aria-pressed="false">秋</button>
-    <button data-season="winter" aria-pressed="false">冬</button>
+    <button data-season="spring" aria-pressed="false" title="春 · 云笺">春</button>
+    <button data-season="summer" aria-pressed="false" title="夏 · 天青">夏</button>
+    <button data-season="autumn" aria-pressed="false" title="秋 · 敦煌">秋</button>
+    <button data-season="winter" aria-pressed="false" title="冬 · 飞雪">冬</button>
   </nav>
+  <div class="papers-wrap">
+    <button id="paper" aria-haspopup="true" aria-expanded="false" title="纸墨">
+      <svg viewBox="0 0 72 50" aria-hidden="true"><path id="phase" d="M36 10A15 15 0 0 0 36 40A15 15 0 0 0 36 10Z"/></svg>
+      <span id="paperName">星汉</span>
+    </button>
+    <div id="papers" hidden role="radiogroup" aria-label="纸墨设色"></div>
+  </div>
 </header>
 
 <footer class="chrome">
   <button id="help" class="plain" aria-haspopup="dialog">说明</button>
   <p class="hint">点击墨点阅读　拖动或双指漫游</p>
   <nav class="zoom" aria-label="远近">
+    <button id="edge" aria-pressed="true" title="贴边漫游 T">贴边</button>
     <button id="out" aria-label="缩小">－</button>
     <button id="home" aria-label="回到全景">全景</button>
     <button id="in" aria-label="放大">＋</button>

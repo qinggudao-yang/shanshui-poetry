@@ -1,5 +1,5 @@
-// 纸墨山河：一个 WebGL2 全屏通道。山河是底稿，水纹由时间驱动。
-// 纹理与着色器只在启动时准备一次，之后每帧只更新相机与时间。
+// 纸墨山河：一个 WebGL2 全屏通道。山河是底稿，水纹、烟岚与飘雪由时间驱动。
+// 纹理与着色器只在启动时准备一次，之后每帧只更新相机、时辰与纸墨。
 
 const PAPER_VERTEX = `#version 300 es
 out vec2 uv;
@@ -14,11 +14,12 @@ precision highp float;
 in vec2 uv;
 uniform vec4 field;
 uniform sampler2D relief, grain;
-uniform float clock;
-uniform vec3 paper, ink, stone, water, rim;
+uniform float clock, ripple, curl, energy, open, zoom, flow;
+uniform vec3 paper, ink, stone, water, rim, glazeA, glazeB;
+uniform vec2 glazeOp;
+uniform float glazeDrift, glazeGain;
 out vec4 frag;
 
-float sat(float v){return clamp(v,0.,1.);}
 float tooth(vec2 t){return texture(grain,t).r-.5;}
 
 void main(){
@@ -32,30 +33,46 @@ void main(){
 
   vec3 c=paper;
   c+=vec3(fibre*.0080+fleck*.0052+cloud*.0060);
+
+  // 烟岚：两团极淡的光气，随纸墨缓慢漂移。
+  vec2 da=uv-(vec2(.24,.27)+vec2(sin(clock*.043),cos(clock*.037))*(glazeDrift*.004));
+  vec2 db=uv-(vec2(.76,.19)+vec2(cos(clock*.031),sin(clock*.05))*(glazeDrift*.003));
+  float ga=exp(-dot(da,da)*8.5)*glazeOp.x*glazeGain;
+  float gb=exp(-dot(db,db)*13.)*glazeOp.y*glazeGain;
+  c=mix(c,glazeA,ga);
+  c=mix(c,glazeB,gb);
+
   // 只留一层极淡的岸色，避免大片墨气盖住纸。
   c=mix(c,stone,smoothstep(.15,.85,bank)*.05);
 
-  // 河湖：水色压进纸里，流光随时间移动。
-  float wet=smoothstep(.006,.18,brook+cloud*.015);
-  float shimmer=sin((p.x*26.+p.y*18.)*6.283-clock*.7+sin(p.y*47.+.4)*.65);
+  // 河湖：水色压进纸里，流光随时间移动；漫游越快，水光越亮。
+  float wet=smoothstep(.006,.18,brook+cloud*.015)*flow;
+  wet*=1.-.3*smoothstep(2.,6.,zoom);
+  float speed=.7*ripple;
+  float shimmer=sin((p.x*26.+p.y*18.)*6.283*curl-clock*speed+sin(p.y*47.+.4)*.65);
   float glint=pow(max(0.,shimmer*.5+.5),16.);
+  float gain=.72+1.05*energy;
   vec3 wetInk=mix(water,ink,.30);
-  wetInk=mix(wetInk,rim,.12+.32*glint);
-  c=mix(c,wetInk,wet*(.52+.12*glint));
+  wetInk=mix(wetInk,rim,min(1.,(.12+.32*glint)*gain));
+  c=mix(c,wetInk,wet*(.52+min(.34,.12*glint*gain)));
   float bankLine=exp2(-abs(wet-.6)*26.)*smoothstep(.3,.55,brook)*.08;
   c=mix(c,ink,bankLine);
+
+  // 开卷处让出一片净纸，替代原版「拨开字海」。
+  float q=length((uv-.5)*vec2(1.25,1.));
+  float ap=open*(1.-smoothstep(.16,.58,q));
+  c=mix(c,paper,ap*.62);
 
   float vig=distance(uv,vec2(.5))*1.3;
   c*=1.-.05*smoothstep(.42,1.05,vig);
   frag=vec4(c,1.);
 }`;
 
-
 const HILL_VERTEX = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 bounds;
 uniform vec4 field;
-out vec2 local, plane;
+out vec2 local, plane, sp;
 flat out float id;
 void main(){
   local=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;
@@ -66,14 +83,15 @@ void main(){
   plane=vec2(3.*w.x+2.*w.y,3.*w.y-2.*w.x)/13.;
   id=float(gl_InstanceID/9)+1.;
   vec2 pos=(w-field.xy)/field.zw;
+  sp=pos;
   gl_Position=vec4(2.*pos.x-1.,1.-2.*pos.y,0.,1.);
 }`;
 
 const HILL_FRAGMENT = `#version 300 es
 precision highp float;
-in vec2 local, plane;
+in vec2 local, plane, sp;
 flat in float id;
-uniform float zoom;
+uniform float zoom, open;
 uniform sampler2D relief, grain;
 uniform vec3 paper, ink, stone;
 out vec4 frag;
@@ -120,7 +138,65 @@ void main(){
   float k=bank*.85;
   vec3 rgb=mix(stone,ink,front)*k;
   rgb+=stone*(holes*.12+bevel*.05*dry);
+  // 开卷时山影向四周退让。
+  float q=length((sp-.5)*vec2(1.25,1.));
+  alpha*=1.-.92*open*(1.-smoothstep(.16,.58,q));
   frag=vec4(rgb,k)*alpha*(1.-.23*far);
+}`;
+
+// 飞雪：单次实例化绘制，所有雪花在 GPU 上按时间演化。
+const SNOW_VERTEX = `#version 300 es
+precision highp float;
+uniform vec4 view;
+uniform float clock, open;
+out vec2 local;
+out vec4 flake;
+float hash(float n){return fract(sin(n*127.1+311.7)*43758.5453123);}
+void main(){
+  float id=float(gl_InstanceID);
+  float r0=hash(id*1.13+.17), r1=hash(id*2.37+1.41), r2=hash(id*3.91+2.83);
+  float r3=hash(id*5.17+4.19), r4=hash(id*7.43+6.07);
+  float depth=r2<.50?mix(.10,.44,r2/.50):r2<.86?mix(.46,.82,(r2-.50)/.36):mix(.84,1.,(r2-.86)/.14);
+  float t=clock;
+  float fall=mix(15.,50.,depth)*(.82+.36*r3);
+  float wind=mix(7.,26.,depth)*(.65+.70*r4);
+  float sway=mix(10.,36.,depth);
+  float freq=mix(.32,.78,r3);
+  float pad=46., spanX=view.x+pad*2., spanY=view.y+pad*2.;
+  float x=mod(r0*spanX+t*wind+sin(t*freq+r1*6.2831853)*sway,spanX)-pad;
+  float y=mod(r1*spanY+t*fall,spanY)-pad;
+  float radius=mix(2.5,7.4,depth)+(depth>.82?(depth-.82)*32.:0.);
+  radius*=.88+.32*r4;
+  vec2 corner=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;
+  vec2 pos=vec2(x,y)+corner*radius;
+  gl_Position=vec4((pos/view.xy*2.-1.)*vec2(1.,-1.),0.,1.);
+  local=corner;
+  float a=mix(.56,.98,depth)*(.82+.18*sin(t*1.15+id*.71));
+  float q=length((pos/view.xy-.5)*vec2(1.25,1.));
+  a*=1.-open*(1.-smoothstep(.16,.58,q));
+  flake=vec4(a,depth,r0*6.2831853+t*(.28+.45*r3)*(r4<.5?-1.:1.),r4);
+}`;
+
+const SNOW_FRAGMENT = `#version 300 es
+precision highp float;
+in vec2 local;
+in vec4 flake;
+out vec4 col;
+void main(){
+  float r=length(local);
+  if(r>1.) discard;
+  float depth=flake.y;
+  float ang=atan(local.y,local.x)+flake.z;
+  float star=mix(1.,.80+.20*cos(ang*6.),smoothstep(.36,.76,depth));
+  float core=1.-smoothstep(.06,.58*star,r);
+  float halo=(1.-smoothstep(.26,1.,r))*(1.-core*.72);
+  vec3 rimRgb=vec3(.40,.56,.72);
+  vec3 coreRgb=vec3(1.);
+  float rimA=halo*mix(.38,.54,depth)*flake.x;
+  float coreA=core*mix(.84,1.,depth)*flake.x;
+  float a=clamp(rimA+coreA*(1.-rimA*.35),0.,.98);
+  vec3 rgb=mix(rimRgb,coreRgb,clamp(coreA/max(.0001,rimA+coreA),0.,1.));
+  col=vec4(rgb*a,a);
 }`;
 
 // 28 座山的轮廓范围，沿用原项目：每一行是一个山体的中心与半宽半高（舞台比例）。
@@ -133,8 +209,7 @@ const HILLS = [
   [0.685, 1.534, 0.286, 0.16], [0.146, 1.359, 0.291, 0.199], [-0.269, 1.17, 0.19, 0.19],
   [-0.621, 0.856, 0.22, 0.184], [-0.968, 0.183, 0.212, 0.19], [-0.872, 1.61, 0.29, 0.119],
   [-0.211, 2.04, 0.23, 0.157], [1.88, 1.24, 0.194, 0.221], [1.71, -0.745, 0.26, 0.119],
-  [-0.42, -0.721, 0.234, 0.222], [-1.5, 0.51, 0.175, 0.09], [1.17, 2, 0.155, 0.206],
-  [2.07, -0.102, 0.195, 0.156],
+  [-0.42, -0.721, 0.234, 0.222], [-1.5, 0.51, 0.175, 0.09], [1.17, 2, 0.155, 0.206], [2.07, -0.102, 0.195, 0.156],
 ];
 
 function compileProgram(gl, vertex, fragment) {
@@ -168,28 +243,27 @@ function createInk(canvas) {
   if (!gl) return null;
   const paper = compileProgram(gl, PAPER_VERTEX, PAPER_FRAGMENT);
   const hills = compileProgram(gl, HILL_VERTEX, HILL_FRAGMENT);
-  const at = {
-    field: gl.getUniformLocation(paper, 'field'),
-    clock: gl.getUniformLocation(paper, 'clock'),
-    paper: gl.getUniformLocation(paper, 'paper'),
-    ink: gl.getUniformLocation(paper, 'ink'),
-    stone: gl.getUniformLocation(paper, 'stone'),
-    water: gl.getUniformLocation(paper, 'water'),
-    rim: gl.getUniformLocation(paper, 'rim'),
-  };
+  const snow = compileProgram(gl, SNOW_VERTEX, SNOW_FRAGMENT);
+  const at = {};
+  for (const name of ['field', 'clock', 'ripple', 'curl', 'energy', 'open', 'zoom', 'flow', 'paper', 'ink', 'stone',
+    'water', 'rim', 'glazeA', 'glazeB', 'glazeOp', 'glazeDrift', 'glazeGain']) {
+    at[name] = gl.getUniformLocation(paper, name);
+  }
   gl.useProgram(paper);
   gl.uniform1i(gl.getUniformLocation(paper, 'relief'), 0);
   gl.uniform1i(gl.getUniformLocation(paper, 'grain'), 1);
-  const hillAt = {
-    field: gl.getUniformLocation(hills, 'field'),
-    zoom: gl.getUniformLocation(hills, 'zoom'),
-    paper: gl.getUniformLocation(hills, 'paper'),
-    ink: gl.getUniformLocation(hills, 'ink'),
-    stone: gl.getUniformLocation(hills, 'stone'),
-  };
+  const hillAt = {};
+  for (const name of ['field', 'zoom', 'open', 'paper', 'ink', 'stone']) {
+    hillAt[name] = gl.getUniformLocation(hills, name);
+  }
   gl.useProgram(hills);
   gl.uniform1i(gl.getUniformLocation(hills, 'relief'), 0);
   gl.uniform1i(gl.getUniformLocation(hills, 'grain'), 1);
+  const snowAt = {
+    view: gl.getUniformLocation(snow, 'view'),
+    clock: gl.getUniformLocation(snow, 'clock'),
+    open: gl.getUniformLocation(snow, 'open'),
+  };
 
   const hillVao = gl.createVertexArray();
   gl.bindVertexArray(hillVao);
@@ -198,6 +272,7 @@ function createInk(canvas) {
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
   gl.vertexAttribDivisor(0, 9);
+  const emptyVao = gl.createVertexArray();
   gl.bindVertexArray(null);
 
   function sheetTexture(unit, sheet) {
@@ -215,8 +290,11 @@ function createInk(canvas) {
     return texture;
   }
 
-  const state = { ready: false };
-  function resize() {
+  const state = { ready: false, W: 1, H: 1, DPR: 1 };
+  function resize(W, H, DPR) {
+    if (W) state.W = W;
+    if (H) state.H = H;
+    if (DPR) state.DPR = DPR;
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   function upload(relief, grain) {
@@ -224,18 +302,29 @@ function createInk(canvas) {
     sheetTexture(1, grain);
     state.ready = true;
   }
-  function draw({ field, time, theme, zoom = 1 }) {
+  function draw({ field, time, theme, zoom = 1, open = 0, energy = 0, glaze = 1, flow = 1 }) {
     if (!state.ready) return;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.disable(gl.BLEND);
     gl.useProgram(paper);
     gl.uniform4f(at.field, field[0], field[1], field[2], field[3]);
     gl.uniform1f(at.clock, time);
-    gl.uniform3fv(at.paper, theme.paper);
-    gl.uniform3fv(at.ink, theme.ink);
-    gl.uniform3fv(at.stone, theme.stone);
-    gl.uniform3fv(at.water, theme.water);
-    gl.uniform3fv(at.rim, theme.rim);
+    gl.uniform1f(at.ripple, theme.ripple);
+    gl.uniform1f(at.curl, theme.curl);
+    gl.uniform1f(at.energy, energy);
+    gl.uniform1f(at.open, open);
+    gl.uniform1f(at.zoom, zoom);
+    gl.uniform1f(at.flow, flow);
+    gl.uniform1f(at.glazeGain, glaze);
+    gl.uniform3fv(at.paper, theme.paperRgb);
+    gl.uniform3fv(at.ink, theme.inkRgb);
+    gl.uniform3fv(at.stone, theme.stoneRgb);
+    gl.uniform3fv(at.water, theme.waterRgb);
+    gl.uniform3fv(at.rim, theme.rimRgb);
+    gl.uniform3fv(at.glazeA, theme.glazeA);
+    gl.uniform3fv(at.glazeB, theme.glazeB);
+    gl.uniform2f(at.glazeOp, theme.glaze.a[1], theme.glaze.b[1]);
+    gl.uniform1f(at.glazeDrift, theme.glaze.a[2] || theme.glaze.b[2] || 0);
     gl.bindVertexArray(null);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -244,11 +333,21 @@ function createInk(canvas) {
     gl.useProgram(hills);
     gl.uniform4f(hillAt.field, field[0], field[1], field[2], field[3]);
     gl.uniform1f(hillAt.zoom, zoom);
-    gl.uniform3fv(hillAt.paper, theme.paper);
-    gl.uniform3fv(hillAt.ink, theme.ink);
-    gl.uniform3fv(hillAt.stone, theme.stone);
+    gl.uniform1f(hillAt.open, open);
+    gl.uniform3fv(hillAt.paper, theme.paperRgb);
+    gl.uniform3fv(hillAt.ink, theme.ridgeRgb);
+    gl.uniform3fv(hillAt.stone, theme.stoneRgb);
     gl.bindVertexArray(hillVao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, HILLS.length * 9);
+
+    if (theme.snow) {
+      gl.useProgram(snow);
+      gl.uniform4f(snowAt.view, state.W, state.H, state.DPR, 0);
+      gl.uniform1f(snowAt.clock, time);
+      gl.uniform1f(snowAt.open, open);
+      gl.bindVertexArray(emptyVao);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, theme.snow);
+    }
     gl.bindVertexArray(null);
   }
 

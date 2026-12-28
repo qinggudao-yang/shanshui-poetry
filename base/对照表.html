@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字里山河 · 空底座：主题与动效逐项对照</title>
+<style>
+  :root {
+    --paper: #f4f1e8;
+    --paper-deep: #e9e3d4;
+    --ink: #22282b;
+    --dim: #6f7673;
+    --line: rgba(34, 40, 43, .18);
+    --accent: #a34b46;
+    --green: #2f6f5e;
+    --gold: #8a6428;
+    --song: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "STSong", "SimSun", serif;
+    --hei: system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper-deep); color: var(--ink);
+    font: 14px/1.7 var(--hei);
+  }
+  .page {
+    max-width: 1180px; margin: 0 auto; padding: clamp(26px, 5vw, 62px) clamp(16px, 4vw, 54px) 80px;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px rgba(34,40,43,.08), 0 30px 90px rgba(34,40,43,.12);
+  }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 30px; }
+  .kicker { font: 400 11px/1 var(--hei); letter-spacing: .26em; color: var(--accent); }
+  h1 { margin: 12px 0 8px; font: 400 clamp(26px, 4vw, 40px)/1.2 var(--song); letter-spacing: .06em; }
+  .lead { margin: 0; max-width: 62ch; color: var(--dim); font-size: 13.5px; }
+  .meta { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 11.5px; color: var(--dim); letter-spacing: .06em; }
+  .meta b { color: var(--ink); font-weight: 500; }
+  h2 {
+    margin: 42px 0 14px; font: 400 22px/1.3 var(--song); letter-spacing: .1em;
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  h2 small { font: 400 11px/1 var(--hei); letter-spacing: .14em; color: var(--dim); }
+  h3 { margin: 28px 0 10px; font: 500 15px/1.4 var(--song); letter-spacing: .08em; }
+  p { margin: 10px 0; }
+  .note {
+    border-left: 2px solid var(--accent); padding: 2px 0 2px 16px;
+    color: var(--dim); font-size: 12.5px; margin: 16px 0 22px;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+  .chip {
+    display: inline-block; padding: 2px 7px; border: 1px solid currentColor;
+    font: 400 10.5px/1.55 var(--hei); letter-spacing: .08em; white-space: nowrap;
+  }
+  .ok { color: var(--green); }
+  .back { color: var(--gold); }
+  .rep { color: #6b5a8a; }
+  .del { color: #8a4a44; }
+  .new { color: #3c6480; }
+  .wrap { overflow-x: auto; border: 1px solid var(--line); }
+  table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 12.5px; }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th {
+    font: 500 11px/1.4 var(--hei); letter-spacing: .13em; color: var(--dim);
+    background: rgba(34,40,43,.035); position: sticky; top: 0;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(34,40,43,.025); }
+  td:first-child { font-family: var(--song); font-size: 13.5px; letter-spacing: .03em; white-space: nowrap; }
+  td:nth-child(2) { color: #4d5552; }
+  td:last-child { color: var(--dim); }
+  .hl { background: rgba(163,75,70,.05); }
+  .k { font-family: var(--song); color: var(--ink); }
+  .mono { font: 400 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 14px 0 6px; }
+  .card { border: 1px solid var(--line); padding: 14px 16px; background: rgba(255,255,255,.24); }
+  .card h4 { margin: 0 0 6px; font: 500 13.5px/1.4 var(--song); letter-spacing: .04em; }
+  .card p { margin: 0; font-size: 12px; color: var(--dim); }
+  .links { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 22px; }
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(163,75,70,.35); }
+  a:hover { border-color: var(--accent); }
+  footer { margin-top: 40px; color: var(--dim); font-size: 11px; letter-spacing: .06em; }
+  @media (max-width: 640px) {
+    .page { padding-left: 14px; padding-right: 14px; }
+    th, td { padding: 8px 9px; }
+    table { min-width: 780px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .page { box-shadow: none; max-width: none; }
+    th { position: static; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="kicker">字里山河 · 空底座</div>
+    <h1>主题与动效逐项对照表</h1>
+    <p class="lead">上一版为了做“空舞台”把主题压缩成四季，误删了另外四套纸墨和多处动效。这一版按原边界重做：只去掉诗词文字、版画美术、插画三类，其余按原项目源码逐项恢复。下表把主题与全部动效列在一起，标明上一版、本版和原因。</p>
+    <div class="meta">
+      <span>核对依据　<b>src/theme/registry.js、src/render/、src/poetry/、src/winter/、src/app/</b></span>
+      <span>上一版　<b>空底座 v1（四季）</b></span>
+      <span>本版　<b>空底座 v2（八套纸墨 + 动效恢复）</b></span>
+      <span>日期　<b>2026-12-28</b></span>
+    </div>
+    <div class="legend">
+      <span class="chip ok">保留</span><span class="chip back">恢复</span><span class="chip rep">替代</span>
+      <span class="chip del">删除·文字</span><span class="chip del">删除·版画</span><span class="chip del">删除·插画</span><span class="chip rep">近似</span>
+      <span class="chip new">底座新增</span>
+    </div>
+  </header>
+
+  <div class="note">
+    “上一版”指上一轮交付的空底座 v1；“本版”指这次重建。原版没有独立的“四季”主题，只有八套纸墨，其中飞雪是冬景。上一版把八套压成四套近似色，是这次要纠正的主要问题。四季入口在本版保留，作为云笺、天青、敦煌、飞雪的快捷方式，不再代表全部主题。
+  </div>
+
+  <h2>一、主题：八套馆藏纸墨 <small>原版 src/theme/registry.js</small></h2>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th>纸墨</th><th>原版设色要点</th><th>上一版</th><th>本版</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr class="hl">
+          <td>星汉 · 金银错彩</td>
+          <td>深蓝纸、银白水光、金线山脊；水纹最快（ripple 1.78）</td>
+          <td><span class="chip del">删除</span> 默认改成春·云笺</td>
+          <td><span class="chip back">恢复</span> 并设为默认</td>
+          <td>八套里的首套，原版启动即是它。上一版整个丢掉，是误删最明显的一处。</td>
+        </tr>
+        <tr>
+          <td>飞雪 · 白茫茫真干净</td>
+          <td>雪纸冷灰、440 粒 GPU 飘雪、雾气压低（veil 0.2）</td>
+          <td><span class="chip del">删除</span> 只做冬季近似；雪改用画布 46 粒</td>
+          <td><span class="chip back">恢复</span> 原色 + 440 粒 GPU 雪</td>
+          <td>雪不再用画布模拟，直接恢复原版实例化雪着色器。</td>
+        </tr>
+        <tr>
+          <td>云笺 · 雪纸松烟</td>
+          <td>米白纸、松烟墨、朱砂印；春的对应纸墨</td>
+          <td><span class="chip rep">近似</span> 春，纸色、墨色、水色都偏了</td>
+          <td><span class="chip back">恢复</span> 原值</td>
+          <td>四季入口“春”仍指向它，但颜色改用原版数值。</td>
+        </tr>
+        <tr class="hl">
+          <td>玄墨 · 乌金碑拓</td>
+          <td>近黑纸、象牙白字、银灰水纹</td>
+          <td><span class="chip del">删除</span></td>
+          <td><span class="chip back">恢复</span></td>
+          <td>深色纸墨，上一版没有对应季候，被整套删掉。</td>
+        </tr>
+        <tr>
+          <td>天青 · 汝窑雨过</td>
+          <td>雨过天青纸、青灰山、冷绿水面；夏的对应纸墨</td>
+          <td><span class="chip rep">近似</span> 夏</td>
+          <td><span class="chip back">恢复</span> 原值</td>
+          <td>“夏”保留为快捷入口，颜色恢复原版。</td>
+        </tr>
+        <tr>
+          <td>敦煌 · 藏经壁彩</td>
+          <td>土黄纸、赭石与铜绿山体；秋的对应纸墨</td>
+          <td><span class="chip rep">近似</span> 秋</td>
+          <td><span class="chip back">恢复</span> 原值</td>
+          <td>“秋”保留为快捷入口，颜色恢复原版。</td>
+        </tr>
+        <tr class="hl">
+          <td>青绿 · 千里石青</td>
+          <td>墨蓝纸、石青石绿山、金线；水纹卷曲 1.26</td>
+          <td><span class="chip del">删除</span></td>
+          <td><span class="chip back">恢复</span></td>
+          <td>没有对应季候，被整套删掉。</td>
+        </tr>
+        <tr class="hl">
+          <td>泥金 · 乌漆描金</td>
+          <td>乌漆纸、描金山脊、金褐水光；颗粒最重（grain 0.95）</td>
+          <td><span class="chip del">删除</span></td>
+          <td><span class="chip back">恢复</span></td>
+          <td>没有对应季候，被整套删掉。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>主题附带的能力</h3>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th>能力</th><th>原版表现</th><th>上一版</th><th>本版</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>月相纸墨按钮</td>
+          <td>右上月亮按主题换八种月相，点击换纸墨</td>
+          <td><span class="chip del">删除</span></td>
+          <td><span class="chip back">恢复</span></td>
+          <td>页头“纸墨”按钮带月相，随八套纸墨变化。</td>
+        </tr>
+        <tr>
+          <td>烟岚 / 云气</td>
+          <td>每套纸墨两团极淡的光气，带缓慢漂移</td>
+          <td><span class="chip del">删除</span> 只剩静态岸色</td>
+          <td><span class="chip back">恢复</span></td>
+          <td>着色器里按纸墨叠加两团漂移光气。</td>
+        </tr>
+        <tr>
+          <td>纯色 / 烟岚开关</td>
+          <td>偏好里可选纯色底或烟岚底</td>
+          <td><span class="chip del">删除</span></td>
+          <td><span class="chip back">恢复</span></td>
+          <td>纸墨面板底部“烟岚：开 / 关”。</td>
+        </tr>
+        <tr>
+          <td>纸墨切换过渡</td>
+          <td>界面颜色 0.45 秒过渡，画布换纸墨后重绘</td>
+          <td><span class="chip ok">保留</span></td>
+          <td><span class="chip ok">保留</span></td>
+          <td>页头、页脚、阅读页随纸墨一起变色。</td>
+        </tr>
+        <tr>
+          <td>纸纹、纤维、颗粒</td>
+          <td>程序化纸纤维与墨粒，每套纸墨颗粒不同</td>
+          <td><span class="chip ok">保留</span></td>
+          <td><span class="chip ok">保留</span></td>
+          <td>沿用同一套底稿与颗粒贴图。</td>
+        </tr>
+        <tr>
+          <td>水纹速度 / 卷曲</td>
+          <td>每套纸墨的 ripple、curl 不同</td>
+          <td><span class="chip del">删除</span> 四季共用一组</td>
+          <td><span class="chip back">恢复</span></td>
+          <td>八套各用自己的水纹参数。</td>
+        </tr>
+        <tr>
+          <td>纸样试片</td>
+          <td>偏好页每套纸墨一张小纸样</td>
+          <td><span class="chip del">删除</span></td>
+          <td><span class="chip rep">替代</span></td>
+          <td>用色条 + 名称 + 副题代替纸样，保留可辨的配色差异。</td>
+        </tr>
+        <tr>
+          <td>字体搭配 / 六位选字</td>
+          <td>五套搭配、六处分别选字，15 款内嵌字库</td>
+          <td><span class="chip del">删除</span></td>
+          <td><span class="chip del">删除·文字</span></td>
+          <td>字体文件在删除清单内；界面与标题统一用系统宋体 / 黑体。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>二、动效：镜头、水、雪、界面 <small>逐项核对</small></h2>
+
+  <h3>A. 镜头与漫游</h3>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th>动效</th><th>原版表现</th><th>上一版</th><th>本版</th><th>说明 / 替代</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>相机缓动</td><td>目标相机与当前相机按帧率无关地追近，缩放再做一次插值</td><td><span class="chip ok">保留</span></td><td><span class="chip ok">保留</span></td><td>拖拽时直连，松手后缓动。</td></tr>
+        <tr><td>滚轮 / 双指缩放</td><td>以指针为中心缩放，最高 12 倍</td><td><span class="chip ok">保留</span></td><td><span class="chip ok">保留</span></td><td>本版 0.55–9 倍，适配空舞台尺度。</td></tr>
+        <tr><td>拖动漫游</td><td>按下即抓取画面，松开后继续缓动</td><td><span class="chip ok">保留</span></td><td><span class="chip ok">保留</span></td><td>鼠标、触屏、方向键同一套目标相机。</td></tr>
+        <tr><td>贴边自动漫游</td><td>指针停在屏幕边缘时持续推镜，越靠边越快，边缘有呼吸墨痕</td><td><span class="chip del">删除</span></td><td><span class="chip back">恢复</span></td><td>T 或页脚“贴边”开关；速度可在纸墨面板调。</td></tr>
+        <tr><td>首访沿河飞入</td><td>第一次打开时沿真实河道飞向《问刘十九》，途经数段河湾</td><td><span class="chip del">删除</span></td><td><span class="chip rep">替代</span></td><td>原动效指向具体诗篇，文字删掉后无法照搬。改为沿主河道飞入舞台中央，约 4.2 秒，任何操作可打断。</td></tr>
+        <tr><td>远景 / 扫视</td><td>G 切远景，按住空格临时扫视</td><td><span class="chip del">删除</span></td><td><span class="chip back">恢复</span></td><td>G 在 0.62 与 1 倍之间切换；空格按下拉远、松开还原。</td></tr>
+        <tr><td>回游 J / K</td><td>在到过的诗篇位置之间前后跳转</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·文字</span></td><td>回游记录的是诗词落点与阅读页，没有文字就没有可回游的对象。</td></tr>
+        <tr><td>诗页推进 / 退回</td><td>Shift + 滚轮在原处展开或收回诗页</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·文字</span></td><td>只对诗页排版有意义；本版用阅读面板代替。</td></tr>
+        <tr><td>右下角山峰拖拽 / 山亭索引</td><td>按住右下角山峰上下拖动缩放；点山看远景，点亭开索引小卷</td><td><span class="chip del">删除</span></td><td><span class="chip rep">替代</span></td><td>拖动缩放改由滚轮、双指与＋/－ 承担；索引小卷的对象是诗人与篇目，随文字删除。</td></tr>
+        <tr><td>飞雁随卷</td><td>左上飞雁按钮随长卷前进，兼作回全景</td><td><span class="chip del">删除</span></td><td><span class="chip rep">替代</span></td><td>飞雁是原版界面图案，空底座不画飞鸟；“回全景”功能由页脚「全景」与数字 0 保留。</td></tr>
+        <tr><td>贴边速度设置</td><td>偏好滑杆 35%–180%</td><td><span class="chip del">删除</span></td><td><span class="chip back">恢复</span></td><td>纸墨面板底部“贴边”滑杆。</td></tr>
+        <tr><td>流线浓度设置</td><td>偏好滑杆 0–180%</td><td><span class="chip del">删除</span></td><td><span class="chip back">恢复</span></td><td>纸墨面板底部“流线”滑杆，控制水面浓度。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>B. 水与墨</h3>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th>动效</th><th>原版表现</th><th>上一版</th><th>本版</th><th>说明 / 替代</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>河湖流线</td><td>同一份河道坐标绘成水面，支流有粗细变化</td><td><span class="chip ok">保留</span></td><td><span class="chip ok">保留</span></td><td>河道坐标沿用原项目。</td></tr>
+        <tr><td>水面流光</td><td>水色随时间起细碎高光，深浅随纸墨</td><td><span class="chip ok">保留</span>（固定节奏）</td><td><span class="chip back">恢复</span></td><td>恢复每套纸墨的流速与卷曲，高光更细。</td></tr>
+        <tr><td>水光随漫游速度增强</td><td>镜头移动越快，水面与河岸的高光越亮（pulseInk）</td><td><span class="chip del">删除</span></td><td><span class="chip back">恢复</span></td><td>按相机速度累积能量，传给水光项。</td></tr>
+        <tr><td>指针拨水</td><td>鼠标划过水面留下三道弯折墨痕，约 0.43 秒退去</td><td><span class="chip del">删除</span></td><td><span class="chip back">恢复</span></td><td>按原时长与偏移恢复；触屏不触发，避免误触。</td></tr>
+        <tr><td>点击涟漪</td><td>点击水面，四圈涟漪在 0.81 秒内扩散消失</td><td><span class="chip del">删除</span></td><td><span class="chip back">恢复</span></td><td>点空白处与点落点都会起涟漪。</td></tr>
+        <tr><td>水纹随缩放退让</td><td>放大到近处时水纹变淡，给阅读让路</td><td><span class="chip del">删除</span></td><td><span class="chip back">恢复</span></td><td>2–6 倍之间水面逐渐减弱；山影原本就有缩放淡出。</td></tr>
+        <tr><td>水面字格避让</td><td>诗句压在水面上时，水纹在字格处自动让开</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·文字</span></td><td>避让对象是字形图集，文字删除后没有可避让的格子。</td></tr>
+        <tr><td>拨开字海</td><td>开卷时四周诗句柔和退开，中间让出阅读区</td><td><span class="chip del">删除</span></td><td><span class="chip rep">替代</span></td><td>对象从“字海”换成水、山、雪：开卷时它们向四周退让，同样形成中间净纸。</td></tr>
+        <tr><td>冬季水光 / 河岸反光</td><td>冬季纸墨在水面铺一层流动碎金</td><td><span class="chip del">删除</span></td><td><span class="chip rep">替代</span></td><td>并入八套纸墨共用的水面流光，不再按冬季单独开关。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>C. 雪与季节</h3>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th>动效</th><th>原版表现</th><th>上一版</th><th>本版</th><th>说明 / 替代</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>GPU 飘雪</td><td>飞雪纸墨一次绘 440 粒，三层景深、六角晶体、随风摆动</td><td><span class="chip del">删除</span> 画布 46 粒圆点</td><td><span class="chip back">恢复</span></td><td>恢复原版实例化雪着色器；低性能设备仍可退回画布雪。</td></tr>
+        <tr><td>雪在文字栏上变淡</td><td>雪落到诗页文字区时自动减弱</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·文字</span></td><td>避让区来自诗页排版；本版改为开卷时整片雪向四周退让。</td></tr>
+        <tr><td>冬季雾色 / 丝线</td><td>冬季纸墨的山体雾色与河面丝线单独调色</td><td><span class="chip del">删除</span></td><td><span class="chip rep">替代</span></td><td>由八套纸墨的山石、水色、烟岚参数统一表达。</td></tr>
+        <tr><td>季候落屑</td><td>原版只有飞雪的雪，没有花瓣 / 浮尘 / 落叶</td><td><span class="chip new">新增</span> 四季各有粒子</td><td><span class="chip new">保留</span></td><td>底座新增能力，不是原版遗漏；春花瓣、夏浮尘、秋落叶、冬交给 GPU 雪。</td></tr>
+        <tr><td>四季快捷入口</td><td>原版没有四季按钮</td><td><span class="chip new">新增</span> 只有四季</td><td><span class="chip new">保留</span></td><td>保留为四套代表纸墨的快捷方式：春云笺、夏天青、秋敦煌、冬飞雪。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>D. 版画与插画（按边界删除）</h3>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th>动效</th><th>原版表现</th><th>上一版</th><th>本版</th><th>说明 / 替代</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>八境木刻配景</td><td>按诗境自动配平江月舟、临江重阁、城阙策马、江南曲桥、溪山草堂、折枝花笺、寒林独钓、长卷低汀</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·版画</span></td><td>版画母题属于明确删除项；空舞台由山影与水纹承担配景。</td></tr>
+        <tr><td>版画入场淡入</td><td>版画在 250ms 内淡入，随开卷推进</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·版画</span></td><td>没有版画可淡入；开卷动效改由水面退让承担。</td></tr>
+        <tr><td>版画悬停墨浪</td><td>指针停在版画上，画下泛起三层墨浪</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·版画</span></td><td>悬停反馈保留在内容落点上（墨点放大、题线、细圈）。</td></tr>
+        <tr><td>灯火摇曳</td><td>版画灯窗呼吸、水面碎金反光</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·版画</span></td><td>灯火属于版画细节；水面反光由通用水光替代。</td></tr>
+        <tr><td>雨丝</td><td>部分版画配 241 条斜雨，随风速下落</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·版画</span></td><td>雨丝只出现在版画上，随版画一起移除。</td></tr>
+        <tr><td>双舟翻篇</td><td>诗页底部双舟，点篷舟 / 帆船翻上一篇、下一篇</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·版画</span></td><td>舟是版画元素；篇目翻页本身也依赖文字。</td></tr>
+        <tr><td>十竹斋折枝花笺</td><td>特定诗境配折枝花笺插画</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·插画</span></td><td>插画属于明确删除项。</td></tr>
+        <tr><td>版画工作线程</td><td>主线程外雕版、缓存版画</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·版画</span></td><td>没有版画后线程与缓存一并移除，单文件更小。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>E. 页面与界面</h3>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th>动效</th><th>原版表现</th><th>上一版</th><th>本版</th><th>说明 / 替代</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>开卷 / 合卷</td><td>诗页在 0.4 秒内从中心展开，四周文字与水纹退让</td><td><span class="chip del">删除</span></td><td><span class="chip rep">替代</span></td><td>阅读面板 0.26 秒浮起，同时水、山、雪退让，保留“开卷”的空间感。</td></tr>
+        <tr><td>诗页翻页 / 并读 / 背诵</td><td>长卷分页、并读两首、背诵遮字</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·文字</span></td><td>都以诗词排版为前提。</td></tr>
+        <tr><td>悬停题签 / 回声线</td><td>指向诗人、篇名或诗句时浮出题签，对句之间泛起回声线</td><td><span class="chip del">删除</span></td><td><span class="chip rep">替代</span></td><td>落点悬停保留：墨点放大、细圈、题线；诗句之间的回声线随文字删除。</td></tr>
+        <tr><td>搜索 / 目录 / 回游小卷</td><td>按诗人、篇名检索，翻目录，展开回游小卷</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·文字</span></td><td>检索与目录的对象都是诗词文本。</td></tr>
+        <tr><td>收藏 / 画笔 / 连线</td><td>收藏诗篇、批画、把两处落点连起来</td><td><span class="chip del">删除</span></td><td><span class="chip del">删除·文字</span></td><td>依附于诗篇与阅读页；本版只保留内容落点。</td></tr>
+        <tr><td>提示条</td><td>底部短暂浮出的提示</td><td><span class="chip ok">保留</span></td><td><span class="chip ok">保留</span></td><td>文案改为纸墨、贴边、阅读提示。</td></tr>
+        <tr><td>加载开卷</td><td>“铺纸”后淡出</td><td><span class="chip ok">保留</span></td><td><span class="chip ok">保留</span></td><td>首帧绘完后 0.62 秒移除。</td></tr>
+        <tr><td>键盘 / 触屏</td><td>方向键、缩放、空格、G、T、I、Esc 等</td><td><span class="chip ok">部分保留</span></td><td><span class="chip back">恢复</span></td><td>本版恢复 G、空格、T、I 与 1–8 直达纸墨。</td></tr>
+        <tr><td>本地存档</td><td>位置、纸墨、偏好存浏览器</td><td><span class="chip ok">保留</span></td><td><span class="chip ok">保留并扩展</span></td><td>v2 存纸墨、烟岚、贴边速度、流线浓度；能读旧版四季存档。</td></tr>
+        <tr><td>角落工具展开 / 收起</td><td>四角工具默认贴边，移近展开</td><td><span class="chip del">删除</span></td><td><span class="chip rep">替代</span></td><td>空底座只有纸墨与漫游，改为页头、页脚常驻，纸墨收进一个面板。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>三、强依赖版画或字形的动效，怎么处理</h2>
+  <div class="cards">
+    <div class="card">
+      <h4>拨开字海 → 水山退让</h4>
+      <p>原动效退开的是四周诗句。本版让水纹、山影、飘雪在开卷时向四周退让，中间同样留出净纸，不依赖任何文字。</p>
+    </div>
+    <div class="card">
+      <h4>首访航程 → 沿河飞入</h4>
+      <p>原航程的终点是《问刘十九》的落点。本版保留沿真实河道飞入的镜头语言，终点改为舞台中央。</p>
+    </div>
+    <div class="card">
+      <h4>雪避字栏 → 开卷退让</h4>
+      <p>原版雪在诗页文字区变淡。现在没有字栏，改为开卷时整片雪随水山一起退让，避免糊住阅读面板。</p>
+    </div>
+    <div class="card">
+      <h4>版画灯火 / 雨丝 / 双舟 → 删除</h4>
+      <p>这些动效只发生在木刻版画内部，删掉版画后没有可依附的对象；不另造替代插画，避免越过“只做空舞台”的边界。</p>
+    </div>
+  </div>
+
+  <h2>四、这次实际交付</h2>
+  <p>单文件仍是完全离线、零外链、约 73 KB；八套纸墨、烟岚、水纹、飘雪、漫游、贴边、涟漪、开卷退让、键盘触屏与存档都在。三条示例内容照旧落在山河上，内容入口仍是 <span class="mono">base/content.json</span>。</p>
+  <div class="links">
+    <a href="dist/index.html">打开新的单文件 index.html</a>
+    <a href="README.md">内容字段与重建说明</a>
+    <a href="../src/theme/registry.js">原版八色真源</a>
+  </div>
+  <footer>本表按原项目源码逐项核对；上一版状态指空底座 v1。构建命令：python3 base/build.py。</footer>
+</div>
+</body>
+</html>

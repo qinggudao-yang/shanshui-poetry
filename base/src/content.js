@@ -1,46 +1,8 @@
-// 季候、落点与阅读页。所有文字都用系统字体，不再加载任何字形图集。
+// 纸墨、落点与阅读页。所有文字都用系统字体，不加载任何字形图集。
 
 const SONG = '"Songti SC","Noto Serif CJK SC","Noto Serif SC","STSong","SimSun",serif';
 
-/** @param {string} hex @returns {number[]} */
-const rgb = (hex) => {
-  const n = parseInt(hex.slice(1), 16);
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-};
-
-// 沿用原项目四套纸墨的色彩，只保留四时。
-const SEASONS = [
-  {
-    id: 'spring', name: '春', hint: '云笺',
-    paper: rgb('#f6f5f1'), ink: rgb('#1d2b44'), stone: rgb('#7d8f8b'),
-    water: rgb('#6c8f93'), rim: rgb('#3d6570'), accent: '#a34b46',
-    css: { paper: '#f6f5f1', ink: '#1d2b44', dim: '#6f7773', line: 'rgba(29,43,68,.22)', accent: '#a34b46' },
-    particle: 'petal', count: 24,
-  },
-  {
-    id: 'summer', name: '夏', hint: '天青',
-    paper: rgb('#dce5ea'), ink: rgb('#1e3340'), stone: rgb('#7f979e'),
-    water: rgb('#7395a6'), rim: rgb('#2f5b6d'), accent: '#2f6f5e',
-    css: { paper: '#dce5ea', ink: '#1e3340', dim: '#5f727a', line: 'rgba(30,51,64,.24)', accent: '#2f6f5e' },
-    particle: 'mote', count: 16,
-  },
-  {
-    id: 'autumn', name: '秋', hint: '敦煌',
-    paper: rgb('#f0e1c4'), ink: rgb('#302016'), stone: rgb('#9b8365'),
-    water: rgb('#5d8f84'), rim: rgb('#1f594f'), accent: '#b8502e',
-    css: { paper: '#f0e1c4', ink: '#302016', dim: '#7d6952', line: 'rgba(48,32,22,.24)', accent: '#b8502e' },
-    particle: 'leaf', count: 20,
-  },
-  {
-    id: 'winter', name: '冬', hint: '飞雪',
-    paper: rgb('#f2f6fa'), ink: rgb('#233547'), stone: rgb('#93a6b6'),
-    water: rgb('#7893a9'), rim: rgb('#3d5f79'), accent: '#4a6a84',
-    css: { paper: '#f2f6fa', ink: '#233547', dim: '#6d7f8e', line: 'rgba(35,53,71,.24)', accent: '#4a6a84' },
-    particle: 'snow', count: 46,
-  },
-];
-
-const seasonById = (id) => SEASONS.find((s) => s.id === id) || SEASONS[0];
+// 纸墨与季候的对应写在 themes.js：春=云笺、夏=天青、秋=敦煌、冬=飞雪。
 
 /** 屏幕上的落点，随相机更新。 */
 const marks = [];
@@ -132,7 +94,7 @@ function hitTest(px, py) {
   return -1;
 }
 
-/** 季候的细屑：花瓣、浮尘、落叶、雪。 */
+/** 季候的细屑：花瓣、浮尘、落叶；飞雪的雪由 GPU 单独绘制。 */
 class Drift {
   constructor() {
     this.items = [];
@@ -146,9 +108,7 @@ class Drift {
     this.reset();
   }
   reset() {
-    const season = seasonById(this.seasonId);
-    this.kind = season.particle;
-    const count = season.count;
+    const count = { petal: 24, mote: 16, leaf: 20, snow: 46 }[this.kind] || 0;
     this.items = Array.from({ length: count }, () => this.spawn(true));
   }
   spawn(anywhere) {
@@ -162,8 +122,9 @@ class Drift {
       spin: Math.random() * Math.PI,
     };
   }
-  setSeason(id) {
-    this.seasonId = id;
+  /** 纸墨决定落屑；没有 WebGL 时飞雪退回画布落雪。 */
+  setTheme(theme, fallbackSnow = false) {
+    this.kind = theme.particle || (fallbackSnow && theme.snow ? 'snow' : '');
     this.reset();
   }
   update(dt, time) {
@@ -263,6 +224,9 @@ function openHelp() {
     '改完运行 python3 base/build.py，',
     '重新生成 base/dist/index.html，即可离线打开或分发。',
     '',
-    '拖动或方向键漫游，滚轮或双指缩放，0 回全景，1–4 换季候。',
+    '拖动或方向键漫游，滚轮或双指缩放，0 回全景。',
+    '右上「纸墨」可换八套配色，1–8 直达，I 循环。',
+    '春、夏、秋、冬是四套代表纸墨的快捷入口。',
+    'T 开关贴边漫游，点击水面会起涟漪，Esc 关页。',
   ].join('\n'), '空底座');
 }
