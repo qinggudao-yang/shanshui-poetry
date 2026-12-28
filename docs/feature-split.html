@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字里山河 · 功能拆解与复用图谱</title>
+<style>
+:root{
+  --paper:#f4f0e5; --paper2:#ece6d6; --ink:#1e2022; --ink2:#4a4d4f; --dim:#7c7a72;
+  --line:#d6cdb7; --seal:#a8352a; --teal:#2c5c60; --blue:#33556f; --amber:#9a6a24; --green:#4a6b3a;
+  --card:#faf7ee;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.85 "Songti SC","Noto Serif SC","Source Han Serif SC","STSong",serif;
+  background-image:radial-gradient(circle at 18% 12%,#fffdf780,transparent 45%),radial-gradient(circle at 82% 78%,#e7dfcb66,transparent 50%);
+}
+h1,h2,h3,h4{font-weight:600;letter-spacing:.02em;margin:0}
+p{margin:.6em 0}
+a{color:var(--teal)}
+code{font:13px/1.5 "SFMono-Regular",Menlo,Consolas,monospace;background:#e6dfcb;padding:.1em .35em;border-radius:3px;color:#3c3a33}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:74px 0 44px;border-bottom:1px solid var(--line)}
+.hero .wrap{position:relative}
+.eyebrow{font:13px/1.6 ui-sans-serif,system-ui,"PingFang SC",sans-serif;letter-spacing:.22em;color:var(--dim);margin:0 0 18px}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.2}
+h1 em{font-style:normal;color:var(--seal)}
+.lede{max-width:62ch;color:var(--ink2);font-size:17px;margin-top:18px}
+.seal{
+  position:absolute;right:8px;top:-6px;width:64px;height:64px;border:2px solid var(--seal);
+  color:var(--seal);display:grid;place-items:center;font-size:30px;line-height:1;
+  transform:rotate(3deg);opacity:.9;
+}
+.figures{list-style:none;display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:26px 0 0}
+.figures li{
+  font:13px/1 ui-sans-serif,system-ui,"PingFang SC",sans-serif;color:var(--ink2);
+  border:1px solid var(--line);background:#fffdf6aa;padding:9px 13px;
+}
+.figures b{font-size:15px;color:var(--ink);font-weight:600}
+
+/* ---------- toc ---------- */
+.toc{position:sticky;top:0;z-index:20;background:rgba(244,240,229,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 20px}
+.toc a{
+  font:13px/1 ui-sans-serif,system-ui,"PingFang SC",sans-serif;color:var(--dim);text-decoration:none;
+  padding:14px 11px;white-space:nowrap;border-bottom:2px solid transparent;
+}
+.toc a:hover{color:var(--ink);border-color:var(--seal)}
+
+/* ---------- sections ---------- */
+section{padding:62px 0 10px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.secno{font:12px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;color:var(--seal);margin-bottom:10px}
+h2{font-size:clamp(22px,2.6vw,30px)}
+.sub{color:var(--dim);font-size:14px;margin:10px 0 26px}
+h3{font-size:18px;margin:34px 0 10px}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:12px/1.4 ui-sans-serif,system-ui,"PingFang SC",sans-serif;letter-spacing:.12em;color:var(--dim);font-weight:500;background:#efe9da}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover{background:#fffdf7}
+
+/* ---------- weight bars ---------- */
+.weights{margin:22px 0 8px;border:1px solid var(--line);background:var(--card)}
+.wrow{display:grid;grid-template-columns:150px 1fr 96px;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid #e8e1cf}
+.wrow:last-child{border-bottom:0}
+.wrow span{font:13.5px/1.4 ui-sans-serif,system-ui,"PingFang SC",sans-serif;color:var(--ink2)}
+.bar{height:14px;background:#e7e0cd}
+.wrow b{font:14px/1 ui-sans-serif,system-ui,sans-serif;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- layers ---------- */
+.layers{margin:26px 0 6px}
+.layer{border:1px solid var(--line);background:var(--card);padding:16px 18px;margin-bottom:8px;position:relative}
+.layer .tag{font:12px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.16em;color:var(--dim)}
+.layer h4{font-size:16px;margin:6px 0 4px}
+.layer p{font-size:14px;color:var(--ink2);margin:4px 0 0}
+.layer .mods{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:12.5px/1 ui-sans-serif,system-ui,"PingFang SC",sans-serif;border:1px solid var(--line);padding:7px 10px;background:#fffdf6;color:var(--ink2)}
+.chip b{color:var(--ink)}
+.layer.hard{border-left:3px solid var(--teal)}
+.layer.soft{border-left:3px solid var(--amber)}
+.layer.root{border-left:3px solid var(--seal)}
+.note{font-size:13.5px;color:var(--dim);border-left:2px solid var(--line);padding:2px 0 2px 14px;margin:14px 0}
+
+/* ---------- cards ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px;align-items:center}
+.filters button{
+  font:13px/1 ui-sans-serif,system-ui,"PingFang SC",sans-serif;background:none;border:1px solid var(--line);
+  padding:9px 13px;cursor:pointer;color:var(--ink2);
+}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filters .hint{font-size:12.5px;color:var(--dim);margin-left:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px}
+.card .cardhead{display:flex;align-items:flex-start;gap:10px}
+.card .no{font:12px/1 ui-sans-serif,system-ui,sans-serif;color:var(--dim);letter-spacing:.1em;padding-top:4px}
+.card h4{font-size:17px;line-height:1.4;flex:1}
+.badge{font:11.5px/1 ui-sans-serif,system-ui,"PingFang SC",sans-serif;padding:6px 8px;border:1px solid;white-space:nowrap}
+.badge.A{color:var(--green);border-color:#9db58c;background:#eef2e6}
+.badge.B{color:var(--teal);border-color:#9db8b5;background:#e8f0ef}
+.badge.C{color:var(--amber);border-color:#d3bd8e;background:#f6efdf}
+.badge.D{color:var(--seal);border-color:#d8a99f;background:#f7e9e5}
+.card dl{margin:0;font-size:13.8px;display:grid;grid-template-columns:56px 1fr;gap:5px 10px}
+.card dt{color:var(--dim);font:12.5px/1.7 ui-sans-serif,system-ui,"PingFang SC",sans-serif}
+.card dd{margin:0;color:var(--ink2)}
+.card .foot{border-top:1px dashed var(--line);padding-top:9px;margin-top:2px;font-size:13px;color:var(--ink2)}
+.card .foot b{color:var(--ink);font-weight:600}
+.card .stat{font:12.5px/1 ui-sans-serif,system-ui,sans-serif;color:var(--dim);font-variant-numeric:tabular-nums}
+
+/* ---------- recipes ---------- */
+.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);margin:8px 0 0}
+.tabs button{
+  font:13.5px/1 ui-sans-serif,system-ui,"PingFang SC",sans-serif;background:none;border:0;border-bottom:2px solid transparent;
+  padding:13px 14px;cursor:pointer;color:var(--dim);
+}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--seal)}
+.recipe{display:none;padding:24px 0 4px}
+.recipe.on{display:block}
+.recipe .top{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;margin-bottom:8px}
+.recipe h3{margin:0;font-size:20px}
+.recipe .scale{font:12.5px/1 ui-sans-serif,system-ui,sans-serif;color:var(--seal);border:1px solid #d8a99f;padding:7px 9px;background:#f9ece8}
+.recipe p{max-width:78ch}
+.recipe .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.recipe .box{border:1px solid var(--line);padding:14px 16px;background:var(--card)}
+.recipe .box h5{font:12px/1.4 ui-sans-serif,system-ui,"PingFang SC",sans-serif;letter-spacing:.14em;color:var(--dim);margin:0 0 8px;font-weight:500}
+.recipe ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink2)}
+.recipe li{margin:5px 0}
+@media(max-width:720px){.recipe .two{grid-template-columns:1fr}}
+
+/* ---------- gems ---------- */
+.gems{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:20px}
+.gem{border:1px solid var(--line);background:var(--card);padding:18px}
+.gem .num{font:11.5px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.18em;color:var(--seal)}
+.gem h4{margin:8px 0 6px;font-size:16.5px}
+.gem p{font-size:13.8px;color:var(--ink2);margin:0}
+.gem .ev{margin-top:10px;font:12.5px/1.6 ui-sans-serif,system-ui,"PingFang SC",sans-serif;color:var(--dim)}
+
+/* ---------- route ---------- */
+.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+.steps li{counter-increment:s;position:relative;padding:14px 0 14px 52px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink2)}
+.steps li:before{
+  content:counter(s);position:absolute;left:8px;top:14px;width:26px;height:26px;border:1px solid var(--seal);color:var(--seal);
+  display:grid;place-items:center;font:12px/1 ui-sans-serif,system-ui,sans-serif;
+}
+.steps b{color:var(--ink)}
+
+/* ---------- verdict ---------- */
+.verdict{background:var(--ink);color:#efe9d9;padding:44px;margin:34px 0 0}
+.verdict .secno{color:#c9a79f}
+.verdict h2{color:#fbf7ea}
+.verdict ol{margin:20px 0 0;padding-left:22px}
+.verdict li{margin:12px 0;color:#e9e1cd}
+.verdict b{color:#fff}
+.verdict code{background:#fbf7ea1a;color:#f6efe0}
+
+footer{padding:34px 0 60px;color:var(--dim);font-size:13px}
+footer p{margin:6px 0}
+
+@media(max-width:700px){
+  .wrap{padding:0 18px}
+  .hero{padding:48px 0 32px}
+  .seal{width:48px;height:48px;font-size:22px;top:-16px}
+  .wrow{grid-template-columns:104px 1fr 74px;gap:8px}
+  .card dl{grid-template-columns:50px 1fr}
+  .verdict{padding:26px 20px}
+}
+@media print{
+  .toc{display:none}
+  body{background:#fff}
+  .card,.layer,.gem,.recipe .box{break-inside:avoid}
+  .recipe{display:block!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="seal">拆</div>
+    <p class="eyebrow">SHANSHUI-POETRY · v2.0.0-m8 · 源码对照拆解</p>
+    <h1>字里山河，拆成 <em>17</em> 块</h1>
+    <p class="lede">
+      发布版是 34.8 MB 的单个 HTML，里面装着一套空间引擎、一张万字级字海、一套竖排排印机、一条程序化木刻版画流水线，和 1,189 篇诗的选本。
+      这份拆解把它们分成 17 个能力单元，标明每个单元的边界、依赖、能否单独拿走，以及怎么拼回完整漫游体验。
+    </p>
+    <ul class="figures">
+      <li><b>135</b> 个源码模块</li>
+      <li><b>761</b> 条依赖边 / 0 环</li>
+      <li><b>24,947</b> 行源码</li>
+      <li><b>34.8 MB</b> 单文件</li>
+      <li><b>181</b> 家 · <b>1,189</b> 篇 · <b>11,042</b> 句</li>
+      <li><b>0</b> 运行时网络请求</li>
+    </ul>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#check">① 发布版核对</a>
+    <a href="#weight">② 体积构成</a>
+    <a href="#layers">③ 四层结构</a>
+    <a href="#cards">④ 17 个功能单元</a>
+    <a href="#recipes">⑤ 五种组合配方</a>
+    <a href="#gems">⑥ 八个特色</a>
+    <a href="#route">⑦ 抽取路线</a>
+    <a href="#verdict">⑧ 结论</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- 1 -->
+<section id="check">
+  <div class="wrap">
+    <p class="secno">一 · 先确认拆的是同一个东西</p>
+    <h2>发布版确实由这份源码构建而成</h2>
+    <p class="sub">否则拆解对象与仓库对不上，后面所有结论都不可信。</p>
+
+    <table>
+      <thead><tr><th>核对项</th><th>做法</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>取出发布产物</td>
+          <td class="n"><code>gh release download v2.0.0-m8 --pattern shanshui-poetry.html</code></td>
+          <td>34,802,291 字节<br>SHA-256 <code>bdf8012f…74c73</code></td>
+        </tr>
+        <tr>
+          <td>源码版本</td>
+          <td><code>git describe --tags</code></td>
+          <td>工作区正停在标签 <code>v2.0.0-m8</code>（提交 <code>e05a743</code>）</td>
+        </tr>
+        <tr>
+          <td>选本数据逐字段比对</td>
+          <td>用 <code>build.py</code> 的 <code>compile_edition()</code> 重新编译 <code>data/</code>，与页面内嵌数据比对</td>
+          <td>181 家 / 1,189 篇 / 11,042 句全部一致；<code>books</code>、<code>layout</code>、<code>opticalHeight</code> 完全相同</td>
+        </tr>
+        <tr>
+          <td>唯一差异</td>
+          <td>对比键名</td>
+          <td>发布版多一个 <code>vertical</code> 字段——由 <code>tools/bundle.mjs</code> 在打包时注入，不是数据漂移</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">结论：发布版 = 这份源码的产物。下面所有文件、行号、依赖数据都可以直接当施工依据。</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="weight">
+  <div class="wrap">
+    <p class="secno">二 · 这一个文件里装了什么</p>
+    <h2>代码只占 2.3%，资产占 97.7%</h2>
+    <p class="sub">这个比例决定了复用的成本结构：难的是字体与图集，不是逻辑。</p>
+
+    <div class="weights">
+      <div class="wrow"><span>15 套内嵌 WOFF2 字库</span><div class="bar" style="background:linear-gradient(90deg,var(--seal) 0 83.5%,#e7e0cd 83.5%)"></div><b>27.73 MB</b></div>
+      <div class="wrow"><span>地图字形图集（灰度）</span><div class="bar" style="background:linear-gradient(90deg,var(--blue) 0 9.9%,#e7e0cd 9.9%)"></div><b>3.27 MB</b></div>
+      <div class="wrow"><span>选本 + 版面 + 锚点</span><div class="bar" style="background:linear-gradient(90deg,var(--amber) 0 4.3%,#e7e0cd 4.3%)"></div><b>1.44 MB</b></div>
+      <div class="wrow"><span>HTML / CSS / JS / 版画源码</span><div class="bar" style="background:linear-gradient(90deg,var(--teal) 0 2.3%,#e7e0cd 2.3%)"></div><b>0.75 MB</b></div>
+    </div>
+
+    <p class="note">
+      两个直接推论：① 想把成品压到 2–3 MB，只需砍字体（换成系统宋体或按需子集化），逻辑一行不用动；
+      ② 反过来，任何“复用”只要还带着 15 套字库，包体就不会小——字体是可选件，不是内核。
+    </p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="layers">
+  <div class="wrap">
+    <p class="secno">三 · 四层结构</p>
+    <h2>硬底座 6,557 行，软领域层 11,555 行，壳层 5,918 行</h2>
+    <p class="sub">真实的依赖边实测结果，与工程文档里的分层声明基本一致，但有一处关键例外。</p>
+
+    <div class="layers">
+      <div class="layer hard">
+        <div class="tag">L0 · 基础</div>
+        <h4>shared　81 行 / 5 文件</h4>
+        <p>数学、几何、非空断言、版本号。纯函数，零依赖。</p>
+      </div>
+
+      <div class="layer hard">
+        <div class="tag">L1 · 可原样搬走的硬底座</div>
+        <h4>engine + render + theme + art　6,476 行 / 36 文件（含 7 个着色器）</h4>
+        <p>相机与周期空间、WebGL2 渲染、八套色板、程序化版画。实测对 <code>app/</code> 与 <code>poetry/</code> 的依赖为 <b>0</b>。</p>
+        <div class="mods">
+          <span class="chip"><b>engine</b> 500 行 · 相机阻尼 / 13 区环面 / 帧循环 / 开卷曲线</span>
+          <span class="chip"><b>render</b> 3,107 行 · 字形实例化 / 流脉 VBO / 纸墨 / 2D 回退</span>
+          <span class="chip"><b>theme</b> 712 行 · 八套纸墨色板</span>
+          <span class="chip"><b>art</b> 2,157 行 · 绘图原语 / 刀笔 / 木刻 / Worker 版画</span>
+        </div>
+      </div>
+
+      <div class="layer soft">
+        <div class="tag">L2 · 领域层（换内容就要动这里）</div>
+        <h4>press + winter + poetry　11,555 行 / 65 文件</h4>
+        <p>排印引擎、季候特效、诗词选本与诗页。这一层<b>反向依赖壳层</b>：<code>poetry/</code> 引用 <code>app/</code> 32 处、<code>press/</code> 17 处、<code>winter/</code> 16 处，绝大多数指向同一个文件。</p>
+        <div class="mods">
+          <span class="chip"><b>press</b> 3,452 行 · 字体加载 / 排字 / 竖排段落 / 缩放尺 / 工坊</span>
+          <span class="chip"><b>winter</b> 1,733 行 · GPU 飘雪 / 星空引导 / 纸墨调色</span>
+          <span class="chip"><b>poetry</b> 6,370 行 · 选本 / 诗页 / 刻绘 / 水脉</span>
+        </div>
+      </div>
+
+      <div class="layer root">
+        <div class="tag">L3 · 壳层</div>
+        <h4>app　5,918 行 / 37 文件 + index.html</h4>
+        <p>组合根、全局状态、每帧图层顺序、输入、漫游、阅读、面板、存档。所有跨层耦合最终都落在这里。</p>
+      </div>
+    </div>
+
+    <h3>唯一的关键例外：session.js</h3>
+    <p>
+      全仓被依赖最多的文件不是引擎也不是数据，而是 <code>src/app/session.js</code>：<b>67 个模块</b> import 它。
+      它导出的不是函数，而是一整组长生命周期对象——舞台 <code>stage</code>、帧循环 <code>loop</code>、视口 <code>viewState</code>、显示状态 <code>display</code>、偏好 <code>preferences</code>、指针 <code>pointerState</code>、贴边漂移 <code>drift</code>、手记 <code>journalState</code>。
+    </p>
+    <p class="note">
+      这就是复用的真正门槛：硬底座干净得像库，软领域层却通过 session.js 直接读全局状态。
+      要把 L2 抽给别人用，第一步不是搬文件，而是把这个单例改成可注入的 <code>createSession()</code>。
+    </p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="cards">
+  <div class="wrap">
+    <p class="secno">四 · 功能单元</p>
+    <h2>17 块，每块写清“能干什么、不能干什么”</h2>
+    <p class="sub">
+      档位说明——<b>A</b> 复制即用；<b>B</b> 换数据/母题/色板可用；<b>C</b> 需要适配器接口；<b>D</b> 强绑定本项目，别处须重写。
+      行数为源码物理行，含该单元的样式与着色器。
+    </p>
+
+    <div class="filters" id="filters">
+      <button data-g="all" aria-pressed="true">全部 17</button>
+      <button data-g="A" aria-pressed="false">A 复制即用</button>
+      <button data-g="B" aria-pressed="false">B 换皮可用</button>
+      <button data-g="C" aria-pressed="false">C 需适配器</button>
+      <button data-g="D" aria-pressed="false">D 强绑定</button>
+      <span class="hint">点击筛选取舍范围</span>
+    </div>
+
+    <div class="cards" id="cardgrid"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="recipes">
+  <div class="wrap">
+    <p class="secno">五 · 组合复用</p>
+    <h2>五种拼法，各自能做出什么</h2>
+    <p class="sub">从“原样复刻”到“只拿一小块”，按投入从大到小排列。切换查看每套的文件组合与缺口。</p>
+
+    <div class="tabs" id="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-r="0">原样复刻</button>
+      <button role="tab" aria-selected="false" data-r="1">换内容不换体验</button>
+      <button role="tab" aria-selected="false" data-r="2">只要漫游内核</button>
+      <button role="tab" aria-selected="false" data-r="3">只要竖排阅读器</button>
+      <button role="tab" aria-selected="false" data-r="4">只要纸墨与版画</button>
+    </div>
+
+    <div class="recipe on" data-r="0">
+      <div class="top">
+        <h3>配方 0 · 原样复刻</h3>
+        <span class="scale">135 文件 · 24,947 行 · 34.8 MB</span>
+      </div>
+      <p>把仓库整个拿走，跑构建。这是唯一能 100% 还原漫游体验的方式——因为“体验”本身就是这些模块协同出来的，而不是某个模块单独提供的。</p>
+      <div class="two">
+        <div class="box">
+          <h5>包含</h5>
+          <ul>
+            <li>全部 135 个模块 + <code>data/</code> 五份数据 + 15 套字库</li>
+            <li>八套纸墨、八境木刻、回游、并读、静读、选字工坊、本地存档</li>
+            <li>构建链：<code>python3 build.py</code> → <code>node tools/bundle.mjs</code></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h5>代价与前提</h5>
+          <ul>
+            <li>需要 Node ≥ 24 与 Python ≥ 3.11 双语言环境</li>
+            <li>改内容必须同步改 books / breaks / layout / origin / sources 五份，否则构建直接报错</li>
+            <li>包体大：字体 27.7 MB，首屏解锁依赖字体加载</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe" data-r="1">
+      <div class="top">
+        <h3>配方 1 · 换内容，不换体验</h3>
+        <span class="scale">保留约 19,480 行 · 重写约 5,460 行</span>
+      </div>
+      <p>把“诗词”换成别的内容（宋词、方志、非遗、地方文史、企业年鉴），但保留同一套漫游手感。做法是保留 L0–L2 的引擎与排印，只重写 <code>poetry/</code> 里的数据与刻绘层。</p>
+      <div class="two">
+        <div class="box">
+          <h5>原样保留</h5>
+          <ul>
+            <li>U1–U7 全部（shared / engine / render / theme / art / press / winter 的雪）</li>
+            <li>U11–U17（水脉可换几何、输入手感、漫游深度、面板、存档）</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h5>需要重写</h5>
+          <ul>
+            <li>U8 选本与空间：740 行——节点树从“诗人/篇目/诗句”换成你的三级结构</li>
+            <li>U9 竖排阅读：1,474 行——不改逻辑，改字段映射与目录分卷规则</li>
+            <li>U10 刻绘插画：3,250 行——这是母题库，必须按新题材重画</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">这条路线的判断标准很清楚：如果你的内容也是“短句 + 名字 + 出处”的三级结构，U9 几乎不用改；如果内容是长文章，就得换掉竖排排印（U9 与 press/paragraph 的段落规则）。</p>
+    </div>
+
+    <div class="recipe" data-r="2">
+      <div class="top">
+        <h3>配方 2 · 只要漫游内核</h3>
+        <span class="scale">41 文件 · 6,557 行 · 0 行依赖 poetry/app</span>
+      </div>
+      <p>这是整个项目里最值钱、也最干净的一块：能装下几万个节点、无限平移不穿帮、静置时完全休眠的空间画布。它不知道“诗”是什么，只认节点和坐标。</p>
+      <div class="two">
+        <div class="box">
+          <h5>拿这些</h5>
+          <ul>
+            <li><code>src/shared/</code> 5 文件 81 行</li>
+            <li><code>src/engine/</code> 5 文件 500 行</li>
+            <li><code>src/render/</code> 23 文件 3,107 行</li>
+            <li><code>src/theme/</code> 1 文件 712 行</li>
+            <li><code>src/art/</code> 7 文件 2,157 行</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h5>能做什么</h5>
+          <ul>
+            <li>知识图谱 / 组织架构 / 展厅平面 / 星图 / 大屏态势</li>
+            <li>几万节点一次批次绘制，12 倍缩放，窄屏竖排自适应</li>
+            <li>无 WebGL2 时自动退到 Canvas 2D，只掉效果不掉交互</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">缺口只有一个：你需要自己写“节点从哪来、点击后干什么”。engine 提供 <code>Catalog</code>（内容/位置/关系索引）与 <code>Stage</code>（相机），不提供业务。</p>
+    </div>
+
+    <div class="recipe" data-r="3">
+      <div class="top">
+        <h3>配方 3 · 只要竖排阅读器</h3>
+        <span class="scale">22 文件 · 约 4,000 行</span>
+      </div>
+      <p>中文竖排 + 一屏排满 + 溢出转长卷 + 字号 75%–135% 连动版心，这套排版逻辑在开源里很少见，可以直接给别的内容站用。</p>
+      <div class="two">
+        <div class="box">
+          <h5>核心三件</h5>
+          <ul>
+            <li><code>poetry/verse-layout.js</code> 277 行：单屏优先，溢出转单轴长卷</li>
+            <li><code>poetry/folio*.js</code> 842 行：正文列绘制、目录书架、过渡页</li>
+            <li><code>press/{atlas,faces,layout,paragraph,optics,composition}.js</code>：字体加载、排字、字形条</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h5>前提</h5>
+          <ul>
+            <li>要按 <code>ReadingScene</code> 结构喂数据（正文行、断句、字号、竖排开关）</li>
+            <li>要提供一张字体表（<code>font.js</code> 的 12 个角色可精简到 3 个）</li>
+            <li>翻卷手感在 <code>press/motion.js</code> 与 <code>app/reading.js</code>，一并拿走</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe" data-r="4">
+      <div class="top">
+        <h3>配方 4 · 只要纸墨与版画</h3>
+        <span class="scale">8 文件 · 2,869 行（+108 行得飘雪）</span>
+      </div>
+      <p>不碰地图、不碰阅读，只把“八套纸墨 + 程序化木刻”当素材生成器用。这是投入最小、最快见效的一条路。</p>
+      <div class="two">
+        <div class="box">
+          <h5>拿这些</h5>
+          <ul>
+            <li><code>theme/registry.js</code> 712 行：八套色板全部数据化，换表即换肤</li>
+            <li><code>art/</code> 7 文件：绘图原语、变宽刀笔、楼/门/园/屋、折枝、离屏版画</li>
+            <li>可选 <code>winter/snow.js</code> 108 行：440 片雪花一次 draw call</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h5>能做什么</h5>
+          <ul>
+            <li>海报 / 封面 / 插图批量导出（OffscreenCanvas → PNG）</li>
+            <li>给任何网页加“纸墨换肤 + 飘雪”的氛围层</li>
+            <li>这套代码对 <code>app/</code>、<code>poetry/</code> 零依赖，是真正可独立搬走的</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">唯一要动手的是母题：<code>art/architecture.js</code>（850 行）画的是中国山水里的楼阁城阙，换题材就得重画，但刀笔与管线不用改。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="gems">
+  <div class="wrap">
+    <p class="secno">六 · 特色在哪</p>
+    <h2>八个别人不容易直接抄走的地方</h2>
+    <p class="sub">不是“功能列表里写了什么”，而是“实现上真正花了功夫的地方”。</p>
+
+    <div class="gems">
+      <div class="gem">
+        <div class="num">01</div>
+        <h4>万字同时在场，一次提交</h4>
+        <p>1,189 篇诗的篇名与诗句全部同时存在于世界坐标里。字形先进图集纹理，再用实例化绘制（<code>vertexAttribDivisor</code>），整片字海不是逐个 <code>fillText</code>。</p>
+        <div class="ev">render/glyphs.js 480 行 · glyph-atlas.js 159 行 · glyph.vert 44 行</div>
+      </div>
+      <div class="gem">
+        <div class="num">02</div>
+        <h4>无限平移，永远不穿帮</h4>
+        <p>2640×1360 为一个基本单元，13 个区域按斜向周期拼接。往任何方向一直拖，看到的还是同一片山河，接缝处靠“最近副本”换算，而不是复制粘贴一堆重复内容。</p>
+        <div class="ev">engine/space.ts 197 行 · poetry/cadence.js 63 行 · 缩放 0.415–12 倍</div>
+      </div>
+      <div class="gem">
+        <div class="num">03</div>
+        <h4>竖排诗页与“分区滚轮”</h4>
+        <p>一屏放得下时，滚轮在屏幕任意处都是“进退”；一页放不下转成长卷后，内区锁给滑动、外区留给进退。这个判定靠内容是否溢出，不是靠固定热区。</p>
+        <div class="ev">poetry/verse-layout.js 277 行 · app/input-wheel.js 189 行 · app/reading.js 135 行</div>
+      </div>
+      <div class="gem">
+        <div class="num">04</div>
+        <h4>木刻版画在 Worker 里刻</h4>
+        <p>八种诗境母题（江月舟、重阁、城阙、曲桥、草堂、折枝、寒林、长卷）不是图片，是按参数现刻的矢量版画，在离屏 Worker 里画完再把位图传回主线程。</p>
+        <div class="ev">art/river-print.js 478 行 · plate-worker.js 10 行 · scenery.js 306 行 · motif.js 73 行</div>
+      </div>
+      <div class="gem">
+        <div class="num">05</div>
+        <h4>八套纸墨，全靠一张数据表</h4>
+        <p>换肤不是换 CSS，而是换一整套渲染参数：纸面、颜料、月光、雾、雪种。17 个 1024² 纹理槽按需烘焙，每帧最多烘一层，避免掉帧。</p>
+        <div class="ev">theme/registry.js 712 行 · render/periodic.js 141 行 · 八套：星汉/飞雪/云笺/玄墨/天青/敦煌/青绿/泥金</div>
+      </div>
+      <div class="gem">
+        <div class="num">06</div>
+        <h4>回游：把足迹刻成一条版画</h4>
+        <p>走过的位置被记成一条连续的山脊刻痕，展开时是一幅可点的小卷。<code>J</code>/<code>K</code> 直接前后重访，不需要另行搜索。</p>
+        <div class="ev">app/trail.js 289 行 · poetry/ridge.js 91 行 · trail.css 46 行</div>
+      </div>
+      <div class="gem">
+        <div class="num">07</div>
+        <h4>并读与静读的镜头语言</h4>
+        <p>进入一首诗不是“打开页面”，而是镜头推进 + 空间弯曲 + 页面原地展开；并读时两首诗并排展开，静读时界面全部退场。过渡帧复用上一页位图，所以不闪。</p>
+        <div class="ev">app/lens.js 319 行 · app/depth.js 383 行 · poetry/folio-proof.js 88 行 · gloss.js 189 行</div>
+      </div>
+      <div class="gem">
+        <div class="num">08</div>
+        <h4>选字工坊：把排版参数暴露给用户</h4>
+        <p>发布版里带着一个排印工坊（<code>U</code> 键），可分别为诗人、篇名、诗句、题签、署名、正文六位选字，五套搭配一键试排，所见即所得。</p>
+        <div class="ev">press/studio.js 444 行 · studio-view.js 136 行 · studio-state.js 78 行 · poetry/font.js 54 行</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="route">
+  <div class="wrap">
+    <p class="secno">七 · 怎么动手</p>
+    <h2>四步抽取，先拆单例再谈复用</h2>
+    <p class="sub">顺序错了会返工：先搬文件的人，最后都会卡在 session.js 上。</p>
+
+    <ol class="steps">
+      <li><b>先复制，不改造。</b>从 <code>v2.0.0-m8</code> 切一个独立仓库或分支，保留 <code>build.py</code>、<code>tools/bundle.mjs</code> 与测试护栏，保证随时能构建出可对比的单文件。</li>
+      <li><b>把 <code>app/session.js</code> 变成可注入。</b>把 67 处 import 的全局对象收进 <code>createSession()</code>，由组合根注入。这是唯一的结构性障碍，做完之后 L2 才谈得上“库化”。</li>
+      <li><b>实现五组领域接口。</b>世界节点树（library/cadence）、字库角色（font/typography）、正文排印（verse-layout/catalogue）、阅读页绘制（folio/scenery 等）、纸墨钩子（palettes/specimens/flow）。新主题只替换这五组，其余不动。</li>
+      <li><b>等第二个主题跑通，再抽公共包。</b>单个主题就用抽象，等于凭空猜接口。仓库自带的复用指南也是同样的建议（Rule of Two）。</li>
+    </ol>
+
+    <h3>已知风险与对策</h3>
+    <table>
+      <thead><tr><th>风险</th><th>表现</th><th>对策</th></tr></thead>
+      <tbody>
+        <tr><td>字体体积</td><td>15 套字库 27.7 MB，占包体 83.5%</td><td>只留 1–2 套 + 系统宋体兜底；或按字符集子集化，可降到 2 MB 级</td></tr>
+        <tr><td>session.js 单例</td><td>67 个模块直接读全局状态，无法按需初始化</td><td>改成工厂函数注入；先做“读全局”与“写全局”的边界划分</td></tr>
+        <tr><td>WebGL2 假设</td><td>词海、流脉、飘雪都依赖 WebGL2 与 8192 纹理</td><td>已有 Canvas 2D 回退路径，但视觉会降级；对外要明确“最低能力”</td></tr>
+        <tr><td>数据五件套</td><td>books / breaks / layout / origin / sources 必须同步，错一处构建直接中断</td><td>换内容时先写一个小脚本从源数据一次性生成五份，不要手改</td></tr>
+        <tr><td>存档键冲突</td><td>本地存档用固定键前缀，两个项目同域会互相覆盖</td><td>换项目先改 <code>records.js</code> 的键前缀</td></tr>
+        <tr><td>双语言构建</td><td>Python 打包数据、Node/esbuild 打包代码</td><td>容器里同时装 Node ≥ 24 与 Python ≥ 3.11；或固化一个构建镜像</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="verdict">
+  <div class="wrap verdict">
+    <p class="secno">八 · 一句话结论</p>
+    <h2>它不是“一个网页”，是“一套展陈内核 + 一份选本”</h2>
+    <ol>
+      <li><b>要复刻体验：</b>没有捷径，135 个模块必须整体在一起——漫游手感来自相机、渲染、输入、排印四层的协同，单独拎任何一层都还原不出来。</li>
+      <li><b>要复用能力：</b>先拿 <b>6,557 行硬底座</b>（shared + engine + render + theme + art）。它零业务依赖，能直接变成“看得见的大图谱”引擎，这是投入产出比最高的一块。</li>
+      <li><b>要换内容：</b>别动底座，只换 <code>poetry/</code> 的五组接口（约 5,460 行），排版与漫游会自动适配；但母题库（U10）必须重画，那是审美工作，不是代码工作。</li>
+      <li><b>要最快见效：</b>先拿“纸墨 + 版画”（2,869 行，零依赖）做成素材生成器，验证风格是否合用，再决定要不要往深里投。</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>统计方法：解析 <code>src/</code> 下 135 个 JS/TS 模块的 <code>import</code> 与动态 <code>import()</code> 边，实测 761 条边、0 个循环强连通分量（工程文档记为 747 条，差异来自统计口径）；行数为物理行，含注释与着色器。</p>
+    <p>发布产物：<code>gh release download v2.0.0-m8</code>，SHA-256 <code>bdf8012f332d68e976e393bd7b2ff21b43ee50f5f08f7b39b0beec7c12a74c73</code>。</p>
+    <p>拆解依据：<code>src/</code>、<code>data/</code>、<code>docs/</code>、<code>tools/</code>，工作区提交 <code>e05a743</code>（标签 v2.0.0-m8）。</p>
+  </div>
+</footer>
+
+<script>
+const UNITS = [
+  { no:'U1', name:'基础原语', g:'A', role:'看不见，但全站在它上面',
+    can:'clamp / ease / mix、三角与角度、窄屏判定、非空断言、版本号。纯函数，无副作用。',
+    cant:'不提供任何业务语义。',
+    files:5, lines:81, dep:'无（零依赖）', cost:'零',
+    note:'81 行，复制即可。任何 Canvas 项目都会用到。' },
+
+  { no:'U2', name:'空间引擎', g:'A', role:'拖不穿、缩不飘、静下来真休眠',
+    can:'带阻尼的相机与缩放锚点、13 区斜周期环面、视口候选查询、滚轮分层状态机常量、零功耗帧循环、开卷分层曲线。',
+    cant:'不知道节点是什么；不含渲染，只算坐标与时机。',
+    files:5, lines:500, dep:'shared', cost:'低（改世界尺寸与分区即可）',
+    note:'最难替代的一块。无限画布类产品可直接以它起步。' },
+
+  { no:'U3', name:'渲染内核', g:'A', role:'整片字海、流脉、纸纹与雪',
+    can:'字形图集上传、实例化绘制、流脉 VBO 与批次剔除、纸面/大气着色、周期纹理烘焙、26 MB 分块上传、画布池、Canvas 2D 回退。',
+    cant:'不负责“画什么内容”；要求 WebGL2 与 8192 纹理，超出则降级。',
+    files:'16 + 7 着色器', lines:3107, dep:'engine、shared', cost:'低（接口清晰，但要接受 WebGL2 门槛）',
+    note:'有完整 2D 回退路径，这是它能进“离线单文件”场景的关键。' },
+
+  { no:'U4', name:'纸墨主题', g:'B', role:'月换一次纸，整页都变',
+    can:'八套馆藏色板的唯一真源：纸、墨、印、月晕、雾、颜料层、雪种，全部数据化，换表即换肤。',
+    cant:'字段名与着色器参数一一对应，删字段要同步改 shader。',
+    files:1, lines:712, dep:'无', cost:'低（只改表）',
+    note:'八套：星汉、飞雪、云笺、玄墨、天青、敦煌、青绿、泥金。' },
+
+  { no:'U5', name:'版画美术', g:'B', role:'没有一张插图是图片',
+    can:'绘图原语、变宽刀笔、木刻楼/门/园/屋、十竹斋折枝、离屏 Worker 版画管线（可导出位图）。',
+    cant:'母题具象绑定中国山水；换题材要重画 <code>architecture.js</code> 与 <code>sprig.js</code>。',
+    files:7, lines:2157, dep:'theme、shared', cost:'中（管线不动，母题重画）',
+    note:'对 app/、poetry/ 零依赖，可单独做海报与封面生成器。' },
+
+  { no:'U6', name:'排印引擎', g:'C', role:'字体按需出现，字号随时可调',
+    can:'字体懒加载与闲时预热、字形条生成、竖排段落与断句测量、缩放尺分档、六位选字与五套搭配、工坊界面。',
+    cant:'依赖 <code>poetry/font.js</code> 的角色表与 <code>app/session.js</code> 的偏好状态。',
+    files:18, lines:3452, dep:'poetry/font、app/session、图集', cost:'中高（需接 font 表与 session）',
+    note:'竖排中文排印的成熟实现，抽出价值高但接口最杂。' },
+
+  { no:'U7', name:'季候特效', g:'C', role:'冬景里会下雪，星汉里有一条星河',
+    can:'GPU 飘雪（440 片、一次 draw call、零缓冲上传）、纸墨冷暖调制、星空“第一程”引导与灯焰。',
+    cant:'<code>journey.js</code> 的引导脚本绑定具体诗篇与位置，换内容要重写。',
+    files:'6 + 4 着色器', lines:1733, dep:'poetry 河道、app/depth', cost:'中（snow 可单独拿，journey 不行）',
+    note:'只想要雪：<code>winter/snow.js</code> 108 行，独立可用。' },
+
+  { no:'U8', name:'选本与空间', g:'C', role:'谁在哪、哪句靠近哪句',
+    can:'诗人/篇目/诗句三级节点树、周期坐标与字号、河道曲线、旧版坐标兼容、目录按宽窄屏分卷。',
+    cant:'数据结构固定为三级；换层级要改 <code>library.js</code> 与 <code>cadence.js</code>。',
+    files:5, lines:740, dep:'engine/content、app/session', cost:'中（换内容时必须重写这一层）',
+    note:'“换内容”路线的第一现场：740 行决定新版面的全部坐标。' },
+
+  { no:'U9', name:'竖排阅读与诗页', g:'B', role:'一首诗在原处展开',
+    can:'竖排正文按列排版、目录书架（宽 28 / 窄 14 篇分卷）、过渡页复用、题签逐字抬起、丝绸涟漪。',
+    cant:'以“短句 + 断句 + 标点”为单位；长文章段落需要另配排印。',
+    files:9, lines:1474, dep:'press、font', cost:'中（按 ReadingScene 喂数据即可）',
+    note:'给别的内容做竖排阅读器，是最容易见效的一次复用。' },
+
+  { no:'U10', name:'刻绘与插画', g:'D', role:'八境木刻、地标印记、角落舆图',
+    can:'八种诗境母题自动匹配、160×80 地标印记、缩略舆图、页缘渐变、颜料场与水纹、朱砂钤印。',
+    cant:'母题库与“山水/诗境”强绑定；匹配规则是中文正则，换语种失效。',
+    files:18, lines:3250, dep:'art、theme', cost:'高（等于重做一套视觉资产）',
+    note:'可单独拿走的只有 <code>overview.js</code>（缩略图）与 <code>imprint.js</code>（印章）。' },
+
+  { no:'U11', name:'水脉与天光', g:'C', role:'字海底下那条一直在流的河',
+    can:'河道流线几何、天光渐变、潮汐起伏、纸面晕染，与留白共用同一条曲线。',
+    cant:'几何是定制美术资产；换主题要重画河道，且要同步改排版工具。',
+    files:5, lines:908, dep:'poetry/rivers', cost:'中高（美术 + 版式联动）',
+    note:'改河道会同时影响留白与水纹，这是本项目最容易被低估的耦合。' },
+
+  { no:'U12', name:'组合根与帧调度', g:'D', role:'每帧谁先画、什么时候停',
+    can:'启动顺序、全局状态、九层绘制顺序、失效中心（版面/样式/视口/主题/字体各自失效）、闲时预热。',
+    cant:'它就是“这个应用”本身，换项目必须重写。',
+    files:5, lines:867, dep:'全部（含 poetry、press、winter）', cost:'最高（但可当范本照抄结构）',
+    note:'想理解整体，先读 <code>main.js</code> 的 <code>frame()</code>：九层顺序一目了然。' },
+
+  { no:'U13', name:'输入与手感', g:'B', role:'滚轮、双指、拖拽、按键都“跟手”',
+    can:'键盘全量绑定、滚轮分层、双指手势、拖拽惯性、命中测试、悬停、音效与提示。',
+    cant:'逻辑直接读写 <code>pointerState</code> 等单例，脱离壳层要改状态注入。',
+    files:7, lines:973, dep:'session、input-state', cost:'中',
+    note:'手感是最难抄的部分，代码反而好搬——前提是状态能注入。' },
+
+  { no:'U14', name:'漫游与深度', g:'C', role:'点开一句诗，进入再退出',
+    can:'拾取与投影、贴边自动漫游、进入/退出诗页的深度栈、回游足迹、路径提示、远近景切换。',
+    cant:'深度栈结构与本项目的“诗人→篇目→诗句”三层对应。',
+    files:14, lines:1907, dep:'depth-state、map', cost:'中高',
+    note:'换内容仍要保留这套“进入/返回”的结构，只是换个名字。' },
+
+  { no:'U15', name:'阅读控制与透镜', g:'C', role:'镜头推近时空间弯了一下',
+    can:'阅读分区判定、镜头推进与反向重定向、空间弯曲、正文缩放连动版心。',
+    cant:'与深度栈、视口状态强耦合。',
+    files:3, lines:502, dep:'depth、viewState', cost:'中',
+    note:'“过渡不闪”的功劳一半在这里，一半在复用上一页位图。' },
+
+  { no:'U16', name:'界面与工具', g:'B', role:'四角热区、查找、收藏、批画',
+    can:'搜索与帮助面板、纸墨选择、图钉收藏、笔迹批画与撤销、角落自动展开、底部命令栏、偏好设置。',
+    cant:'依赖 CSS 变量与主题 token；换皮要同步改 <code>slips.css</code> / <code>corners.css</code>。',
+    files:10, lines:2240, dep:'主题变量、session', cost:'中低',
+    note:'通用 UI 层，最容易照搬，也最容易被误认为“就是全部”。' },
+
+  { no:'U17', name:'本地存档', g:'B', role:'关掉再打开，还在原处',
+    can:'双键前缀（通用 / 按横竖分开）、字段级容错、坏存档隔离、多标签互不覆盖、旧版键名兼容。',
+    cant:'条目 id 依赖选本的 <code>author/</code>、<code>poem/</code> 标识。',
+    files:1, lines:344, dep:'poetry/catalogue', cost:'低（换键前缀）',
+    note:'344 行换来“不丢进度”，性价比极高，建议直接照抄。' }
+];
+
+const grid = document.getElementById('cardgrid');
+grid.innerHTML = UNITS.map(u => `
+  <article class="card" data-g="${u.g}">
+    <div class="cardhead">
+      <span class="no">${u.no}</span>
+      <h4>${u.name}</h4>
+      <span class="badge ${u.g}">${u.g}</span>
+    </div>
+    <p style="margin:0;color:var(--dim);font-size:13.5px">${u.role}</p>
+    <dl>
+      <dt>能做</dt><dd>${u.can}</dd>
+      <dt>边界</dt><dd>${u.cant}</dd>
+      <dt>规模</dt><dd class="stat">${typeof u.files === 'number' ? u.files + ' 文件' : u.files} · ${u.lines.toLocaleString()} 行</dd>
+      <dt>依赖</dt><dd>${u.dep}</dd>
+      <dt>成本</dt><dd>${u.cost}</dd>
+    </dl>
+    <div class="foot"><b>判断：</b>${u.note}</div>
+  </article>`).join('');
+
+document.getElementById('filters').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const g = btn.dataset.g;
+  [...e.currentTarget.querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  [...grid.children].forEach(card => { card.style.display = (g === 'all' || card.dataset.g === g) ? '' : 'none'; });
+});
+
+const tabs = document.getElementById('tabs');
+const panels = [...document.querySelectorAll('.recipe')];
+tabs.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  [...tabs.children].forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+  panels.forEach(p => p.classList.toggle('on', p.dataset.r === btn.dataset.r));
+});
+</script>
+</body>
+</html>
