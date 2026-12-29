@@ -112,7 +112,7 @@ function buildSwatches() {
   foot.className = 'paper-foot';
   foot.innerHTML = [
     '<label>贴边<input id="travel" type="range" min=".35" max="1.8" step=".05" value="1"></label>',
-    '<label>流线<input id="silk" type="range" min="0" max="1.8" step=".1" value="1"></label>',
+    '<label>流线<input id="silk" type="range" min="0" max="1.8" step=".05" value="1"></label>',
     '<button id="glaze" aria-pressed="true" title="烟岚开合">烟岚：开</button>',
   ].join('');
   box.append(foot);
@@ -466,12 +466,13 @@ function draw() {
       open,
       energy,
       glaze: glazeOn ? 1 : 0,
-      flow: silk,
+      flow: silk * 0.05,
     });
   } else {
     drawFallback();
   }
   ctx.clearRect(0, 0, view.W, view.H);
+  drawWater(ctx, { camera, view, scale: s, theme, time, energy, silk, open });
   drawWake(ctx);
   drawRipples(ctx);
   drawMarkers(ctx, {
@@ -753,6 +754,7 @@ function boot() {
   buildSwatches();
   resize();
   const rivers = riverAtlas(WORLD.width, WORLD.height);
+  buildWater(rivers);
   const sheet = buildStageSheet(WORLD.width, WORLD.height, rivers, STAGE.spots);
   const grain = makeTooth();
   try {

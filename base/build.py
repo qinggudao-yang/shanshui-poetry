@@ -11,7 +11,7 @@ SRC = ROOT / "src"
 # 舞台坐标与原本的漫游地图一致：横向 2640、纵向 1360。
 WORLD_W, WORLD_H = 2640, 1360
 PAD = 0.07
-MODULES = ("rivers.js", "terrain.js", "themes.js", "ink.js", "content.js", "app.js")
+MODULES = ("rivers.js", "terrain.js", "themes.js", "water.js", "ink.js", "content.js", "app.js")
 
 
 def read(path):

@@ -37,4 +37,4 @@ python3 base/build.py
 
 「纸墨」面板底部可调贴边速度、流线浓度，并开关烟岚。
 
-页面源码在 `base/src/`：`rivers.js` 河道、`terrain.js` 山河底稿、`themes.js` 八套纸墨、`ink.js` WebGL2 纸墨与飘雪、`content.js` 落点与阅读页、`app.js` 漫游、动效与存档。
+页面源码在 `base/src/`：`rivers.js` 河道、`terrain.js` 山河底稿、`themes.js` 八套纸墨、`water.js` 河湖细流、`ink.js` WebGL2 纸墨与飘雪、`content.js` 落点与阅读页、`app.js` 漫游、动效与存档。

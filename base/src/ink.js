@@ -58,10 +58,11 @@ void main(){
   float bankLine=exp2(-abs(wet-.6)*26.)*smoothstep(.3,.55,brook)*.08;
   c=mix(c,ink,bankLine);
 
+  c*=1.-.72*open;
   // 开卷处让出一片净纸，替代原版「拨开字海」。
   float q=length((uv-.5)*vec2(1.25,1.));
   float ap=open*(1.-smoothstep(.16,.58,q));
-  c=mix(c,paper,ap*.62);
+  c=mix(c,paper,ap*.82);
 
   float vig=distance(uv,vec2(.5))*1.3;
   c*=1.-.05*smoothstep(.42,1.05,vig);
@@ -91,9 +92,9 @@ const HILL_FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 local, plane, sp;
 flat in float id;
-uniform float zoom, open;
+uniform float zoom, open, hillGain;
 uniform sampler2D relief, grain;
-uniform vec3 paper, ink, stone;
+uniform vec3 hillTop, hillShade, hillLine;
 out vec4 frag;
 
 float sat(float a){return clamp(a,0.,1.);}
@@ -106,8 +107,8 @@ void main(){
   float x=local.x, y=local.y;
   vec4 ground=texture(relief,plane);
   float quiet=smoothstep(.02,.26,ground.g);
-  float mist=1.-smoothstep(.42,1.,abs(x));
-  float alpha=mist*(1.-smoothstep(.62,1.,abs(y)))*(1.-.75*quiet)*(1.-smoothstep(1.56,5.3,zoom));
+  float mist=1.-smoothstep(.34,1.,abs(x));
+  float alpha=mist*(1.-smoothstep(.62,1.,abs(y)))*(1.-.75*quiet)*(1.-smoothstep(1.56,5.3,zoom))*.72;
   if(alpha<=.001) discard;
   float far=1.-smoothstep(.43,1.12,zoom);
   vec3 g=texture(grain,vec2(.919*x+.039*y,id*.15+.289*y)).rgb-.5;
@@ -135,14 +136,18 @@ void main(){
   float bevel=exp2(-abs(d)*5.6);
   float shade=(.7+.31*cos(id+2.3*x))*(.45+.48*face+.23*grit);
   float holes=(band*(.31+.77*fleck)+scratch*.56)*shade;
-  float k=bank*.85;
-  vec3 rgb=mix(stone,ink,front)*k;
-  rgb+=stone*(holes*.12+bevel*.05*dry);
+  float k=bank*.62;
+  vec3 rgb=mix(hillTop,hillShade,clamp(.16+.84*front,0.,1.))*(.64+.36*face);
+  float edge=band*.78+bevel*.075*dry;
+  rgb=mix(rgb,hillLine,clamp(edge,0.,1.)*.88);
+  rgb+=hillLine*(holes*.10+bevel*.04*dry)*.62;
   // 开卷时山影向四周退让。
   float q=length((sp-.5)*vec2(1.25,1.));
   alpha*=1.-.92*open*(1.-smoothstep(.16,.58,q));
+  alpha*=hillGain*(1.-.78*open);
   frag=vec4(rgb,k)*alpha*(1.-.23*far);
-}`;
+}
+`;
 
 // 飞雪：单次实例化绘制，所有雪花在 GPU 上按时间演化。
 const SNOW_VERTEX = `#version 300 es
@@ -174,6 +179,7 @@ void main(){
   float a=mix(.56,.98,depth)*(.82+.18*sin(t*1.15+id*.71));
   float q=length((pos/view.xy-.5)*vec2(1.25,1.));
   a*=1.-open*(1.-smoothstep(.16,.58,q));
+  a*=1.-.62*open;
   flake=vec4(a,depth,r0*6.2831853+t*(.28+.45*r3)*(r4<.5?-1.:1.),r4);
 }`;
 
@@ -253,7 +259,7 @@ function createInk(canvas) {
   gl.uniform1i(gl.getUniformLocation(paper, 'relief'), 0);
   gl.uniform1i(gl.getUniformLocation(paper, 'grain'), 1);
   const hillAt = {};
-  for (const name of ['field', 'zoom', 'open', 'paper', 'ink', 'stone']) {
+  for (const name of ['field', 'zoom', 'open', 'hillGain', 'hillTop', 'hillShade', 'hillLine']) {
     hillAt[name] = gl.getUniformLocation(hills, name);
   }
   gl.useProgram(hills);
@@ -334,9 +340,10 @@ function createInk(canvas) {
     gl.uniform4f(hillAt.field, field[0], field[1], field[2], field[3]);
     gl.uniform1f(hillAt.zoom, zoom);
     gl.uniform1f(hillAt.open, open);
-    gl.uniform3fv(hillAt.paper, theme.paperRgb);
-    gl.uniform3fv(hillAt.ink, theme.ridgeRgb);
-    gl.uniform3fv(hillAt.stone, theme.stoneRgb);
+    gl.uniform1f(hillAt.hillGain, theme.hillGain);
+    gl.uniform3fv(hillAt.hillTop, theme.hillTopRgb);
+    gl.uniform3fv(hillAt.hillShade, theme.hillShadeRgb);
+    gl.uniform3fv(hillAt.hillLine, theme.hillLineRgb);
     gl.bindVertexArray(hillVao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, HILLS.length * 9);
 
