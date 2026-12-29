@@ -205,6 +205,7 @@ async function init() {
     'wheel','keydown','keyup','click','input','change','blur'])
     window.addEventListener(event, wake, { capture: true, passive: true });
   setupPress();
+  if (copy.id === 'wenlun') preferences.pageVertical = false;
   loadState();
   initIndex();
   bindStudio({

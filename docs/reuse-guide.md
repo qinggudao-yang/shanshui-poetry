@@ -49,4 +49,4 @@
 
 `src/app/`、`src/press/`、`src/winter/` 只通过 `src/edition/` 读取选本。默认 `src/edition/copy.js` 是诗词文案与存档前缀；`python build.py --edition keywords` 改用 `src/edition/keywords.js` 和 `editions/keywords/books.json`，八套纸墨与漫游、查找、回游、并读、收藏保持不变。
 
-关键词选本仍走「主题 / 词条 / 短句」三级短句模型。长文和任意关系网还要改排印与节点类型。共享内核包可以等这套接缝在更多选本上稳定后再拆。
+关键词选本仍走「主题 / 词条 / 短句」三级短句模型。`python build.py --edition wenlun` 读取 `editions/wenlun/handout.md`：地图只放条目和短线索，点开后按段落排出讲义正文。长文和任意关系网还要改排印与节点类型。共享内核包可以等这套接缝在更多选本上稳定后再拆。

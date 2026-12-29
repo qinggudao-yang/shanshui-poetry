@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from build import build, read, validate, cached_atlas, compile_edition, compile_keywords
+from build import build, read, validate, cached_atlas, compile_edition, compile_keywords, compile_wenlun
 
 
 class TestBook(unittest.TestCase):
@@ -94,6 +94,21 @@ class TestBook(unittest.TestCase):
         self.assertIn("<title>词间</title>", html)
         self.assertIn("yun.keywords.1.", html)
         self.assertIn("松间月", html)
+        self.assertNotIn("yun.zhengshi.1.", html)
+        self.assertNotIn("<title>云深知处</title>", html)
+
+    def test_wenlun_edition(self):
+        compiled = compile_wenlun()
+        works = [work for group in compiled["books"] for work in group["works"]]
+        self.assertEqual(len(compiled["books"]), 9)
+        self.assertEqual(len(works), 148)
+        self.assertTrue(all(work.get("prose") for work in works))
+        self.assertEqual(len({work["title"] for work in works}), 148)
+        html = build(edition="wenlun").decode("utf-8")
+        self.assertIn("<title>古代文论</title>", html)
+        self.assertIn("yun.wenlun.1.", html)
+        self.assertIn("诗言志", html)
+        self.assertIn("境界需要情感真实", html)
         self.assertNotIn("yun.zhengshi.1.", html)
         self.assertNotIn("<title>云深知处</title>", html)
 

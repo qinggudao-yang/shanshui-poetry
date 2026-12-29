@@ -6,6 +6,7 @@ export { readingText, scanBook, markWidth, lyricMeasure };
 /** @param {PoemNode} poem */
 function readingText(poem) {
   const k = poem.k;
+  if (poem.prose?.length) return proseText(poem);
   const breaks = sectionStarts[poem.uid] || (poem.split ? [poem.split] : []);
   const count = k.reduce((n, c) => n + c.n.length, 0);
   const even = k.length % 2 === 0 && k.length >= 2 && k.every((c) => c.n.length === k[0].n.length);
@@ -35,6 +36,29 @@ function readingText(poem) {
     first = last;
   }
   return { sections, count, paired, song, longPairs };
+}
+const STOP = /[，。；：、？！]/;
+/** @param {PoemNode} poem */
+function proseText(poem) {
+  const sections = [];
+  let count = 0;
+  for (const paragraph of poem.prose ?? []) {
+    /** @type {ReadingChar[]} */
+    const letters = [];
+    for (const ch of paragraph) {
+      if (/\s/.test(ch)) continue;
+      if (STOP.test(ch) && letters.length) {
+        letters[letters.length - 1].end += ch;
+        continue;
+      }
+      const i = Math.min(poem.k.length - 1, letters.length ? letters[letters.length - 1].i : 0);
+      letters.push({ i, j: letters.length, ch, end: '' });
+      count++;
+    }
+    if (letters.length) sections.push(letters);
+  }
+  if (!sections.length) sections.push([{ i: 0, j: 0, ch: poem.n[0] || '文', end: '' }]);
+  return { sections, count: Math.max(count, 1), paired: false, song: false, longPairs: false };
 }
 /** @param {string} end @param {boolean} v */
 function markWidth(end, v) {

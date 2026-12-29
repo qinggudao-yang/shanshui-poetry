@@ -3,6 +3,7 @@
 import { createRevision } from '../shared/revision.js';
 import { clamp, ease } from '../shared/math.js';
 const { min, max, abs } = Math;
+const STOP = /[，。；：、？！]/;
 
 /** @param {PoemNode} poem @param {number} from @param {number} to @param {number} inner @param {number} outer @param {number} stanza */
 function spacing(poem, from, to, inner, outer, stanza) {
@@ -199,6 +200,55 @@ export function createReadingKey() {
   return readingKey;
 }
 
+/** @param {PoemNode} poem @param {boolean} narrow @param {number} scale @param {number} faceScale @param {boolean} mini */
+function proseRows(poem, narrow, scale, faceScale, mini) {
+  const width = mini ? 326 : narrow ? 344 : 560,
+    left = mini ? -150 : narrow ? -156 : -214,
+    top = mini ? -78 : narrow ? -150 : -118,
+    bottom = mini ? 80 : narrow ? 233 : 214;
+  const size = min((mini ? 16 : narrow ? 20 : 24) * scale, (width - 16) / (12 * max(1, faceScale)));
+  const step = size * 1.72;
+  const budget = Math.max(8, Math.floor((width - 12) / (size * faceScale)));
+  /** @type {Cell[]} */
+  const cells = [];
+  let y = 0;
+  for (const paragraph of poem.prose ?? []) {
+    let line = '';
+    const flush = () => {
+      if (!line) return;
+      cells.push({ i: 0, x: left, y, len: line.length, text: line });
+      y += step;
+      line = '';
+    };
+    for (const ch of paragraph) {
+      if (/\s/.test(ch)) continue;
+      if (line.length >= budget && !STOP.test(ch)) flush();
+      line += ch;
+    }
+    flush();
+    y += step * 0.38;
+  }
+  const height = bottom - top;
+  const length = Math.max(step, y);
+  const limit = Math.max(0, length - height);
+  const y0 = limit ? top + size : (top + bottom - length) / 2;
+  for (const cell of cells) cell.y += y0;
+  return {
+    vertical: /** @type {const} */ (false),
+    mini,
+    size,
+    step,
+    cells,
+    limit,
+    width,
+    center: left + width / 2,
+    left,
+    right: left + width,
+    top: limit ? top : y0 - size * 0.62,
+    bottom: limit ? bottom : y0 + length + size * 0.62,
+  };
+}
+
 const compactKey = createReadingKey();
 /** @param {PoemNode} poem @param {boolean} narrow @param {boolean} vertical */
 export function planReading(
@@ -216,9 +266,14 @@ export function planReading(
   const cached = cache.get(key);
   if (cached && !cached.lines) return cached;
   /** @type {CompactPlan} */
-  const plan = Object.assign(vertical && !mini
-    ? columns(poem, narrow, percent / 100, face)
-    : rows(poem, narrow, percent / 100, face, faceScale, mini), { key });
+  const plan = Object.assign(
+    poem.prose?.length
+      ? proseRows(poem, narrow, percent / 100, faceScale, mini)
+      : vertical && !mini
+        ? columns(poem, narrow, percent / 100, face)
+        : rows(poem, narrow, percent / 100, face, faceScale, mini),
+    { key },
+  );
   const oldest = cache.size >= 12 ? cache.keys().next().value : undefined;
   if (oldest !== undefined) cache.delete(oldest);
   cache.set(key, plan);

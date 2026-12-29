@@ -2,6 +2,7 @@ declare const PREPRESS: boolean;
 
 interface EditionWork {
   id: string; title: string; lines: string[]; marks: string[]; ends: number[]; featured: number[]; split: number;
+  prose?: string[];
 }
 interface Edition {
   books: { id: string; name: string; works: EditionWork[]; era: string }[];
@@ -61,7 +62,7 @@ interface AuthorNode extends NodeGeometry {
 }
 interface PoemNode extends NodeGeometry {
   l: 1; tier: 1; p: AuthorNode; k: LineNode[]; volume: number; famous: Set<number>;
-  split: number; units: VerseUnit[]; readingPlans?: Map<string, ReadingPlan>;
+  split: number; units: VerseUnit[]; readingPlans?: Map<string, ReadingPlan>; prose?: string[];
 }
 interface LineNode extends NodeGeometry {
   l: 0; tier: 0; p: PoemNode; k: never[]; row: number; unit: number; end: string;
@@ -114,7 +115,7 @@ type ReadingChar = { i: number; j: number; ch: string; end: string };
 type Piece = { i: number; start: number; text: string; end: string; after?: number };
 type ReadingRow = { indent: number; text: string; from: number; to: number; pieces: Piece[];
   stanza: boolean; tracking?: number; adjust: number; run: number; cross: number };
-type Cell = XY & { i: number; len: number; opacity?: number; row?: number; pitch?: number };
+type Cell = XY & { i: number; len: number; opacity?: number; row?: number; pitch?: number; text?: string };
 interface PlanGeometry {
   key: string; vertical: boolean; mini?: boolean; cells: Cell[]; size: number; step: number;
   top: number; bottom: number; left: number; right: number; limit: number;

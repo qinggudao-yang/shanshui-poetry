@@ -114,22 +114,26 @@ function verseRow(f, plan, c) {
   const { i, y } = c,
     { width, center, size, step } = plan;
   const a = f.a.k[i],
-    face = fontLibrary[runFace(preferences.verseFont, a.n)];
+    face = fontLibrary[runFace(preferences.verseFont, c.text || a.n)];
   const masked = Boolean(f.mask & (1n << BigInt(a.unit)));
-  const lineWidth = size * face.scale * a.n.length;
+  const text = c.text || a.n + (a.end || '');
+  const lineWidth = size * face.scale * text.length;
+  const anchor = c.text ? plan.left + lineWidth / 2 : center;
   const hot =
     (c.opacity ?? 1) >= 0.35 &&
-    localSite(f, center, y, min(width, plan.right - plan.left), step * 0.92, 'line', a, () => reveal(f, i));
+    localSite(f, anchor, y, min(width, plan.right - plan.left), step * 0.92, 'line', a, () => reveal(f, i));
   if (hot) {
     f.over = i;
-    if (!masked && f.ready) lineAccent(center - lineWidth / 2, y + size * 0.62, lineWidth, 0);
+    if (!masked && f.ready) lineAccent(anchor - lineWidth / 2, y + size * 0.62, lineWidth, 0);
   }
   if (masked) {
     stroke(hot ? 0.9 : 0.37, 1);
     for (let k = 0; k < a.n.length; k++)
       disc(center + (k - (a.n.length - 1) / 2) * size, y, max(1.8, size * 0.086), false);
+  } else if (c.text) {
+    txt(c.text, plan.left, y, size * face.scale, 0.97, face.family, face.weight, 'left');
   } else {
-    txt(a.n + (a.end || ''), center + size * 0.35, y, size * face.scale, 0.97, face.family, face.weight);
+    txt(text, center + size * 0.35, y, size * face.scale, 0.97, face.family, face.weight);
   }
   if (!f.mask && a.unit === f.markedUnit && a === f.a.k[f.a.units[a.unit].begin])
     vermilion(center - lineWidth / 2 - size * 0.45, y, 3.5);

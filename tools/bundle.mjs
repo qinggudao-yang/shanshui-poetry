@@ -21,7 +21,12 @@ const plate = 'src/art/plate-worker.js';
 const font = 'src/press/font-worker.js';
 const entry = config.test ? 'tests/expose.js' : 'src/app/main.js';
 const define = { PREPRESS: String(config.press) };
-const copyFile = config.copy === 'keywords' ? 'src/edition/keywords.js' : 'src/edition/copy.js';
+const copyFile =
+  config.copy === 'keywords'
+    ? 'src/edition/keywords.js'
+    : config.copy === 'wenlun'
+      ? 'src/edition/wenlun.js'
+      : 'src/edition/copy.js';
 function editionSource(plateCode, fontCode) {
   return [
     'export const FONT_WORKER=' + JSON.stringify(fontCode) + ';',

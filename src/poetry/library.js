@@ -128,9 +128,10 @@ function addVerseRegions() {
     d.era = era;
     d.art = signatures.get(name); // Remaining authors receive a print after placement.
     domains.push(d);
-    for (const { id: wid, title, lines: items, marks, featured: famous, split, ends } of poems) {
+    for (const { id: wid, title, lines: items, marks, featured: famous, split, ends, prose } of poems) {
       const poem = placeVerse(create(wid, title, 1, d));
       poem.volume = textsInWorld.length;
+      if (prose?.length) poem.prose = prose;
       poem.famous = new Set(famous || []);
       poem.split = split || 0;
       poem.units = [];

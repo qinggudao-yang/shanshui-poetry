@@ -166,7 +166,7 @@ function openSearch() {
     searchState.query = input.value.trim();
     searchState.choice = 0;
     let all = searchState.query
-      ? N.filter((a) => a.n.includes(searchState.query)).sort(
+      ? N.filter((a) => a.n.includes(searchState.query) || (a.l === 1 && a.prose?.some((p) => p.includes(searchState.query)))).sort(
           (a, b) =>
             Number(b.n === searchState.query) - Number(a.n === searchState.query) || b.l - a.l || a.n.length - b.n.length,
         )

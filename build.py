@@ -152,6 +152,20 @@ def compile_keywords():
     return compile_payload(books, marks, layout, keyword_sources(books), b"")
 
 
+def compile_wenlun():
+    import sys
+    sys.path.insert(0, str(ROOT/"tools"))
+    from wenlun import compile_wenlun as load
+    books, marks, layout, sources, prose = load()
+    compiled = compile_payload(books, marks, layout, sources, b"")
+    works = [work for group in compiled["books"] for work in group["works"]]
+    if len(works) != len(prose):
+        raise ValueError("讲义正文与篇目数量不一致")
+    for work, paragraphs in zip(works, prose):
+        work["prose"] = paragraphs
+    return compiled
+
+
 def compile_payload(books, marks, layout, sources, atlas):
     return assemble(books, marks, layout, sources, atlas)
 
@@ -161,6 +175,8 @@ def build(data=None, *, credits=None, atlas=None, test=False, press=False, editi
     source = ROOT/"src"
     if edition == "keywords":
         compiled, atlas, copy_name = compile_keywords(), b"", "keywords"
+    elif edition == "wenlun":
+        compiled, atlas, copy_name = compile_wenlun(), b"", "wenlun"
     else:
         if atlas is None:
             atlas = cached_atlas(data)
@@ -223,6 +239,14 @@ def build(data=None, *, credits=None, atlas=None, test=False, press=False, editi
             'aria-label="历代诗文选。用斜杠查找名家、篇名和诗句，问号打开偏好与快捷键。"',
             'aria-label="关键词地图。用斜杠查找主题、词条和短句，问号打开偏好与快捷键。"',
         )
+    elif edition == "wenlun":
+        html = html.replace("<title>云深知处</title>", "<title>古代文论</title>")
+        html = html.replace(">云深知处<", ">古代文论<")
+        html = html.replace('aria-label="云深知处"', 'aria-label="古代文论"')
+        html = html.replace(
+            'aria-label="历代诗文选。用斜杠查找名家、篇名和诗句，问号打开偏好与快捷键。"',
+            'aria-label="古代文论讲义地图。用斜杠查找概念、篇目和原文，问号打开偏好与快捷键。"',
+        )
     return html.encode("utf-8")
 
 
@@ -230,10 +254,12 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("-o","--output",type=Path)
     cli.add_argument("--test",action="store_true",help="Include browser test hooks")
-    cli.add_argument("--edition", choices=("poetry", "keywords"), default="poetry")
+    cli.add_argument("--edition", choices=("poetry", "keywords", "wenlun"), default="poetry")
     args = cli.parse_args()
     page = build(test=args.test, edition=args.edition)
-    default_name = "pilot.html" if args.test else ("keywords.html" if args.edition == "keywords" else "index.html")
+    default_name = "pilot.html" if args.test else (
+        "keywords.html" if args.edition == "keywords" else "wenlun.html" if args.edition == "wenlun" else "index.html"
+    )
     output = args.output or ROOT/"dist"/default_name
     output.parent.mkdir(exist_ok=True,parents=True)
     output.write_bytes(page)
