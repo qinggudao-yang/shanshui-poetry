@@ -12,10 +12,10 @@ import { scheduleSave } from './records.js';
 import { hits, live, display, motion, pointerState, preferences, viewState } from './session.js';
 import { closestPoint } from './projection.js';
 import { mod } from '../engine/space.ts';
-import { textsInWorld } from '../poetry/library.js';
-import { requestPlate } from '../poetry/scenery.js';
-import { planReading } from '../poetry/verse-layout.js';
-import { fontLibrary } from '../poetry/font.js';
+import { textsInWorld } from '../edition/library.js';
+import { requestPlate } from '../edition/scenery.js';
+import { planReading } from '../edition/verse-layout.js';
+import { fontLibrary } from '../edition/font.js';
 import { renderDepthBar, firstOnShelf, chartNames, indexMap } from './depth-chrome.js';
 import { makeScene, restorePage } from './depth-store.js';
 

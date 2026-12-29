@@ -17,8 +17,8 @@ import { activeSheet } from '../press/composition.js';
 import { night } from './treat.js';
 import { setHover } from '../app/hover.js';
 import { tracePlace } from '../app/wayfinding.js';
-import { clearReading } from '../poetry/gloss.js';
-import { requestPlate } from '../poetry/scenery.js';
+import { clearReading } from '../edition/gloss.js';
+import { requestPlate } from '../edition/scenery.js';
 /** @type {UnfoldSeed|null} */
 let seed = null;
 /** @type {Unfold|null} */

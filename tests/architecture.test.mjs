@@ -278,7 +278,7 @@ test('architecture: exported any is caught in TS annotations and inferred JS', (
 
 test('architecture: all source modules form a DAG, including workers and type imports', t => {
   assert.ok(graph.has('app/main.js'));
-  assert.ok(graph.get('app/wayfinding.js').has('poetry/flow.js'));
+  assert.ok(graph.get('app/wayfinding.js').has('edition/flow.js'));
   const cycles = cyclicComponents(graph);
   const edges = [...graph.values()].reduce((n, deps) => n + deps.size, 0);
   t.diagnostic(graph.size + ' modules, ' + edges + ' edges, ' + cycles.length + ' cyclic SCCs');
@@ -286,6 +286,17 @@ test('architecture: all source modules form a DAG, including workers and type im
 });
 test('architecture: layers and application leaves respect their import boundaries', () => {
   assert.deepEqual(boundaries, []);
+});
+test('architecture: the shell reaches poetry only through the edition seam', () => {
+  const leaks = [];
+  for (const [file, deps] of graph) {
+    const from = file.split('/')[0];
+    if (from !== 'app' && from !== 'press' && from !== 'winter') continue;
+    for (const dep of deps) if (dep.startsWith('poetry/')) leaks.push(file + ' -> ' + dep);
+  }
+  assert.deepEqual(leaks, []);
+  assert.ok(graph.get('app/session.js')?.has('edition/font.js'));
+  assert.ok(graph.get('edition/font.js')?.has('poetry/font.js'));
 });
 test('architecture: pure themes, static imports and no implicit global state', () => {
   assert.deepEqual(violations, []);

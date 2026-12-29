@@ -1,7 +1,7 @@
 import { required } from '../shared/required.js';
 import { invalidateStyle, invalidateCoverage } from '../app/invalidation.js';
 import { checks, display, loop, preferences, viewState, $ } from '../app/session.js';
-import { fontLibrary, fieldRoles, pressRoles, SONG } from '../poetry/font.js';
+import { fontLibrary, fieldRoles, pressRoles, SONG } from '../edition/font.js';
 import { EDITION, FONT_WORKER } from 'edition';
 import { engrave } from './engrave.js';
 import { bakedFaces, engravingMetrics, tierStrips } from './strips.js';

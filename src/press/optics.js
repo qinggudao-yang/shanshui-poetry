@@ -1,4 +1,4 @@
-import { fontLibrary } from '../poetry/font.js';
+import { fontLibrary } from '../edition/font.js';
 // These values are corrections to the nominal type square. Map glyphs keep
 // their original atlas metrics. Do not stack font.scale or inkMeasure().shift.
 // body H/V, title, byline, x, y, tracking H/V, leading H/V, stroke light/dark.

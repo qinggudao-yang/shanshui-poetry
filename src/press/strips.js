@@ -1,6 +1,6 @@
 import { required } from '../shared/required.js';
 import { clamp } from '../shared/math.js';
-import { defaultFonts, fieldRoles, fontLibrary } from '../poetry/font.js';
+import { defaultFonts, fieldRoles, fontLibrary } from '../edition/font.js';
 
 export const bakedFaces = fieldRoles.map((key) => defaultFonts[key]);
 

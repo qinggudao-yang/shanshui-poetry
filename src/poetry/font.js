@@ -1,4 +1,5 @@
 import extraFonts from './extra-fonts/manifest.json' with { type: 'json' };
+import { copy } from '../edition/copy.js';
 export const SONG =
     (typeof PREPRESS !== 'undefined' && PREPRESS ? 'ShanshuiType,' : '') +
     '"Noto Serif SC","Source Han Serif SC","STZhongsong","Songti SC","SimSun",serif',
@@ -32,12 +33,12 @@ for (const { id, label, family, fallback: chain, scale, displayScale } of extraF
 }
 /** @type {[FontRole,string][]} */
 export const pressRoles = [
-  ['poetFont', '诗人'],
-  ['mapTitleFont', '篇名'],
-  ['mapLineFont', '诗句'],
-  ['headingFont', '题签'],
-  ['bylineFont', '署名'],
-  ['verseFont', '正文'],
+  ['poetFont', copy.roles.group],
+  ['mapTitleFont', copy.roles.work],
+  ['mapLineFont', copy.roles.line],
+  ['headingFont', copy.roles.heading],
+  ['bylineFont', copy.roles.byline],
+  ['verseFont', copy.roles.body],
 ];
 /** @type {FontRole[]} */
 export const fieldRoles = ['mapLineFont', 'mapTitleFont', 'poetFont'];

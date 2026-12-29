@@ -45,6 +45,8 @@
    - 替换 `records.js` 的本地存储键前缀，避免与诗歌版浏览器存档互相覆盖。
 4. **保持全量门禁常绿**：每次迭代都要求 `npm run check`（0 错）、`npm test`（含 0 环与 ≤480 行检查）、`test_build.py` 与浏览器端到端回归全部通过。
 
-### 路径 B：抽离共享核心包（Rule of Two）
+### 路径 B：选本接缝与第二套内容
 
-当**至少两个主题**都在 `poetry-v2.0-m8` 底座上跑通并进入长期维护后，再把上述第 2 节的 5 组耦合点收束为一个显式的 `EditionAdapter` 对象注入 `app/main.js`，把 `shared` + `engine` + `render` + `theme` + `app` 通用壳层抽为独立内核，各主题仅保留数据与表现适配器。在第二个主题形态未完全定型前，不建议提前做重型抽象或 Monorepo 拆分。
+`src/app/`、`src/press/`、`src/winter/` 只通过 `src/edition/` 读取选本。默认 `src/edition/copy.js` 是诗词文案与存档前缀；`python build.py --edition keywords` 改用 `src/edition/keywords.js` 和 `editions/keywords/books.json`，八套纸墨与漫游、查找、回游、并读、收藏保持不变。
+
+关键词选本仍走「主题 / 词条 / 短句」三级短句模型。`python build.py --edition wenlun` 读取 `editions/wenlun/handout.md`：地图只放条目和短线索，点开后按段落排出讲义正文。长文和任意关系网还要改排印与节点类型。共享内核包可以等这套接缝在更多选本上稳定后再拆。

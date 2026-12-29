@@ -9,7 +9,8 @@ import { updateUnfold, reserveUnfold, drawUnfold, bindInward } from '../winter/i
 import { bindStudio, syncStudio, studioSnapshot, permanentFont, restoreStudio } from '../press/studio.js';
 import { prepareFaces, warmReadingFaces, usesReadingFace, inkTypeset } from '../press/faces.js';
 import { bindCorners } from './corners.js';
-import { THEMES } from '../poetry/palettes.js';
+import { THEMES } from '../edition/palettes.js';
+import { copy } from '../edition/copy.js';
 import { setPaint } from '../art/paint.js';
 import { bindBar, updateBar } from './commands.js';
 import { toast } from './feedback.js';
@@ -43,13 +44,13 @@ import { trail } from './trail-state.js';
 import { bindViewport, easeTo, size } from './viewState.js';
 import { canvasContext } from '../art/drawing.js';
 
-import { initTide, prepareSky } from '../poetry/flow.js';
-import { renderSpace } from '../poetry/folio.js';
-import { warmOverview } from '../poetry/overview.js';
-import { warmPageArt } from '../poetry/page-art.js';
-import { warmBoats } from '../poetry/imprint.js';
-import { addVerseRegions, separatePrints } from '../poetry/library.js';
-import { prints, setupPress } from '../poetry/scenery.js';
+import { initTide, prepareSky } from '../edition/flow.js';
+import { renderSpace } from '../edition/folio.js';
+import { warmOverview } from '../edition/overview.js';
+import { warmPageArt } from '../edition/page-art.js';
+import { warmBoats } from '../edition/imprint.js';
+import { addVerseRegions, separatePrints } from '../edition/library.js';
+import { prints, setupPress } from '../edition/scenery.js';
 import { prepareClose, bootRenderer, fallbackRenderer, typeset } from './compositor.js';
 
 // Wire synchronous actions before either the reader or the prepress entry can use them.
@@ -170,7 +171,13 @@ export function frame(ms) {
 async function init() {
   canvasContext.ctx = required(front.getContext('2d'), '2D context');
   setPaint(THEMES.indigo);
-  const titleReady = document.fonts.load('400 36px ShanshuiBrush', '云深知处').catch(() => []);
+  document.title = copy.title;
+  const brand = document.querySelector('#brand b');
+  if (brand) brand.textContent = copy.title;
+  const splash = document.querySelector('#splash span');
+  if (splash) splash.textContent = copy.title;
+  $('front').setAttribute('aria-label', copy.canvasLabel);
+  const titleReady = document.fonts.load('400 36px ShanshuiBrush', copy.title).catch(() => []);
   size();
 
   addVerseRegions();
@@ -198,6 +205,7 @@ async function init() {
     'wheel','keydown','keyup','click','input','change','blur'])
     window.addEventListener(event, wake, { capture: true, passive: true });
   setupPress();
+  if (copy.id === 'wenlun') preferences.pageVertical = false;
   loadState();
   initIndex();
   bindStudio({

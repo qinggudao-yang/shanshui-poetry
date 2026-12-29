@@ -1,4 +1,4 @@
-import { riverAtlas } from '../poetry/rivers.js';
+import { riverAtlas } from '../edition/rivers.js';
 import { MW, MH } from '../app/session.js';
 
 // Offshoots share the long curves' ink. Knots are in the plane, never in the viewport.

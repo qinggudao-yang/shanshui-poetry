@@ -1,13 +1,14 @@
 import { required } from '../shared/required.js';
 import { invalidateInk } from './invalidation.js';
 import { letter } from '../winter/letter.js';
-import { fontLibrary, pressRoles } from '../poetry/font.js';
+import { fontLibrary, pressRoles } from '../edition/font.js';
 import { T } from '../art/paint.js';
-import { catalog, N } from '../poetry/library.js';
+import { catalog, N } from '../edition/library.js';
 import { stage, portrait, viewState, motion, pointerState, preferences, journalState, drift } from './session.js';
 import { deep, syncDepthStore } from './depth-state.js';
 import { toast } from './feedback.js';
-import { THEME_ORDER } from '../poetry/palettes.js';
+import { THEME_ORDER } from '../edition/palettes.js';
+import { copy } from '../edition/copy.js';
 import { clamp } from '../shared/math.js';
 
 // Controllers own the UI effects of restoring a validated field. The store
@@ -31,8 +32,8 @@ export function bindStoreHandlers(handlers) {
 
 // Reading positions and strokes belong to a layout. Favorites and links
 // follow the work, independent of device orientation and build whitespace.
-const prefix = 'yun.zhengshi.1.' + location.pathname;
-const legacy = 'yun.qingyang.1.' + location.pathname;
+const prefix = copy.storagePrefix + location.pathname;
+const legacy = copy.legacyPrefix + location.pathname;
 const orientation = portrait ? '.portrait' : '.landscape';
 const viewKey = prefix + orientation;
 /** @param {string} key */

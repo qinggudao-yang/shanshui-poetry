@@ -1,11 +1,12 @@
 import { preferences, $, pointerState, front, motion } from '../app/session.js';
 import { setAtlas, nearbyLevel } from './atlas.js';
-import { pairings, pressRoles, fontLibrary } from '../poetry/font.js';
+import { pairings, pressRoles, fontLibrary } from '../edition/font.js';
+import { copy } from '../edition/copy.js';
 import { activateFontFamily, prepareFaces, freshInk, inkTypeset, ensureFace } from './faces.js';
 import { topScene, mounted, deep } from '../app/depth-state.js';
 import { setHover } from '../app/hover.js';
 import { activeSheet } from './composition.js';
-import { lineAt, planReading, visibleCells } from '../poetry/verse-layout.js';
+import { lineAt, planReading, visibleCells } from '../edition/verse-layout.js';
 import { bindZoomRule } from './zoom-rule.js';
 import { clamp } from '../shared/math.js';
 import { mod } from '../engine/space.ts';
@@ -264,7 +265,7 @@ export function bindStudio(handlers) {
   );
   actions.wheelChoice($('deskTabs'));
   deskButtons('views', [...variants.map((a) => a[0]), '自选'], pickView);
-  for (const [i, label] of ['诗人', '篇名', '名句', '诗句'].entries()) {
+  for (const [i, label] of copy.studioLayers.entries()) {
     const row = document.createElement('div'),
       b = document.createElement('button');
     b.textContent = label;

@@ -1,5 +1,5 @@
 import { required } from '../shared/required.js';
-import { strokes } from '../poetry/strokes.js';
+import { strokes } from '../edition/strokes.js';
 import { detailReady, fieldInk } from '../press/faces.js';
 import { silkTone, tintVerse, winterPass, night } from '../winter/treat.js';
 import { paint } from '../art/paint.js';
@@ -10,10 +10,10 @@ import { takeStreamWarmup } from '../render/streams.js';
 import { THEMES, THEME_ORDER } from '../theme/registry.js';
 import { createDetail } from '../render/detail.js';
 import { createTextRenderer } from '../render/glyphs.js';
-import { SONG, fontLibrary } from '../poetry/font.js';
-import { buildTide, currents, tideFrame } from '../poetry/flow.js';
-import { createGround } from '../poetry/washes.js';
-import { N } from '../poetry/library.js';
+import { SONG, fontLibrary } from '../edition/font.js';
+import { buildTide, currents, tideFrame } from '../edition/flow.js';
+import { createGround } from '../edition/washes.js';
+import { N } from '../edition/library.js';
 import { deep } from './depth-state.js';
 import { EDITION } from 'edition';
 

@@ -72,10 +72,8 @@ def cached_atlas(data):
     return base64.b64encode(raw)
 
 
-def compile_edition(data, atlas):
-    books, marks, layout = [json.loads(read(data/f"{k}.json")) for k in ("books","breaks","layout")]
+def assemble(books, marks, layout, sources, atlas):
     authors, count = validate(books, marks, layout)
-    sources = [r.split("\t") for r in read(data/"sources.tsv").splitlines()[1:]]
     if len(sources) != count or len({r[2] for r in sources}) != count:
         raise ValueError("来源重复或缺失")
     records = []
@@ -93,19 +91,97 @@ def compile_edition(data, atlas):
         records.append(group)
     if len({r["id"] for r in records}) != authors:
         raise ValueError("作者标识重复")
-    metrics = json.loads(read(data/"font-optics.json"))["result"]
+    metrics = json.loads(read(ROOT/"data"/"font-optics.json"))["result"]
     # Only carry the reference em height for the map's rasterizer.
     optical_height = {key: values["72"]["h"] for key, values in metrics.items()}
     print(f"{authors} 家　{count} 篇　{sum(len(w['lines']) for r in records for w in r['works'])} 句")
     return dict(books=records, opticalHeight=optical_height, layout=layout, alpha=atlas.decode("ascii"))
 
 
-def build(data=None, *, credits=None, atlas=None, test=False, press=False):
+def compile_edition(data, atlas):
+    books, marks, layout = [json.loads(read(data/f"{k}.json")) for k in ("books","breaks","layout")]
+    sources = [r.split("\t") for r in read(data/"sources.tsv").splitlines()[1:]]
+    return assemble(books, marks, layout, sources, atlas)
+
+
+def keyword_marks(books):
+    marks = []
+    for group in books:
+        for _name, poems, _era in group:
+            for _title, lines, *_opts in poems:
+                marks.append([["。"] * len(lines), list(range(len(lines)))])
+    return marks
+
+
+def keyword_sources(books):
+    rows, n = [], 1
+    for group in books:
+        for name, poems, _era in group:
+            for title, _lines, *_opts in poems:
+                rows.append([name, title, f"kw{n}", f"/keywords/{n}"])
+                n += 1
+    return rows
+
+
+def keyword_layout(books):
+    authors = [author for group in books for author in group]
+    views = []
+    for tall in (False, True):
+        width, height = (1380, 2640) if tall else (2640, 1360)
+        view = []
+        for index, (_name, poems, _era) in enumerate(authors):
+            col, row = index % 3, index // 3
+            # The opening camera sits at the centre of one periodic cell.
+            ox = width * 0.5 + (col - 1) * width * 0.28
+            oy = height * 0.5 + (row - 0.5) * height * 0.42
+            slots = [[round(ox, 2), round(oy, 2), 52, 0, round(ox - 120, 2), 140]]
+            for work_index, (_title, lines, *_opts) in enumerate(poems):
+                wx = ox + (work_index - 1) * 210
+                wy = oy + 88
+                slots.append([round(wx, 2), round(wy, 2), 22, 0])
+                for line_index, _line in enumerate(lines):
+                    slots.append([round(wx, 2), round(wy + 36 + line_index * 28, 2), 15, 0])
+            view.append(slots)
+        views.append(view)
+    return views
+
+
+def compile_keywords():
+    books = json.loads(read(ROOT/"editions"/"keywords"/"books.json"))
+    marks, layout = keyword_marks(books), keyword_layout(books)
+    return compile_payload(books, marks, layout, keyword_sources(books), b"")
+
+
+def compile_wenlun():
+    import sys
+    sys.path.insert(0, str(ROOT/"tools"))
+    from wenlun import compile_wenlun as load
+    books, marks, layout, sources, prose = load()
+    compiled = compile_payload(books, marks, layout, sources, b"")
+    works = [work for group in compiled["books"] for work in group["works"]]
+    if len(works) != len(prose):
+        raise ValueError("讲义正文与篇目数量不一致")
+    for work, paragraphs in zip(works, prose):
+        work["prose"] = paragraphs
+    return compiled
+
+
+def compile_payload(books, marks, layout, sources, atlas):
+    return assemble(books, marks, layout, sources, atlas)
+
+
+def build(data=None, *, credits=None, atlas=None, test=False, press=False, edition="poetry"):
     data = data or ROOT/"data"
     source = ROOT/"src"
-    if atlas is None:
-        atlas = cached_atlas(data)
-    config = dict(edition=compile_edition(data, atlas), test=test or press, press=press)
+    if edition == "keywords":
+        compiled, atlas, copy_name = compile_keywords(), b"", "keywords"
+    elif edition == "wenlun":
+        compiled, atlas, copy_name = compile_wenlun(), b"", "wenlun"
+    else:
+        if atlas is None:
+            atlas = cached_atlas(data)
+        compiled, copy_name = compile_edition(data, atlas), "poetry"
+    config = dict(edition=compiled, test=test or press, press=press, copy=copy_name)
     alpha = config["edition"].pop("alpha")
     bundle = json.loads(subprocess.run(
         ["node", "tools/bundle.mjs"], cwd=ROOT, check=True,
@@ -155,6 +231,22 @@ def build(data=None, *, credits=None, atlas=None, test=False, press=False):
     html = html.replace("/*CREDITS*/", credits.strip()).replace("/*APP*/", bundle["code"])
     html = html.replace("<!--EDITION_DATA-->", escape(bundle["edition"], quote=False))
     html = html.replace("<!--ATLAS_DATA-->", alpha)
+    if edition == "keywords":
+        html = html.replace("<title>云深知处</title>", "<title>词间</title>")
+        html = html.replace(">云深知处<", ">词间<")
+        html = html.replace('aria-label="云深知处"', 'aria-label="词间"')
+        html = html.replace(
+            'aria-label="历代诗文选。用斜杠查找名家、篇名和诗句，问号打开偏好与快捷键。"',
+            'aria-label="关键词地图。用斜杠查找主题、词条和短句，问号打开偏好与快捷键。"',
+        )
+    elif edition == "wenlun":
+        html = html.replace("<title>云深知处</title>", "<title>古代文论</title>")
+        html = html.replace(">云深知处<", ">古代文论<")
+        html = html.replace('aria-label="云深知处"', 'aria-label="古代文论"')
+        html = html.replace(
+            'aria-label="历代诗文选。用斜杠查找名家、篇名和诗句，问号打开偏好与快捷键。"',
+            'aria-label="古代文论讲义地图。用斜杠查找概念、篇目和原文，问号打开偏好与快捷键。"',
+        )
     return html.encode("utf-8")
 
 
@@ -162,11 +254,15 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("-o","--output",type=Path)
     cli.add_argument("--test",action="store_true",help="Include browser test hooks")
+    cli.add_argument("--edition", choices=("poetry", "keywords", "wenlun"), default="poetry")
     args = cli.parse_args()
-    page = build(test=args.test)
-    output = args.output or ROOT/"dist"/("pilot.html" if args.test else "index.html")
+    page = build(test=args.test, edition=args.edition)
+    default_name = "pilot.html" if args.test else (
+        "keywords.html" if args.edition == "keywords" else "wenlun.html" if args.edition == "wenlun" else "index.html"
+    )
+    output = args.output or ROOT/"dist"/default_name
     output.parent.mkdir(exist_ok=True,parents=True)
     output.write_bytes(page)
-    if not args.test and args.output is None:
+    if not args.test and args.output is None and args.edition == "poetry":
         (output.parent/"云深知处.html").write_bytes(page)
     print(output, len(page), hashlib.sha256(page).hexdigest())

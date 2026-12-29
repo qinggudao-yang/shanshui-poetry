@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from build import build, read, validate, cached_atlas, compile_edition
+from build import build, read, validate, cached_atlas, compile_edition, compile_keywords, compile_wenlun
 
 
 class TestBook(unittest.TestCase):
@@ -83,6 +83,34 @@ class TestBook(unittest.TestCase):
         mark = ''.join(marks) + read(ROOT/"src/poetry/marginalia.js").split('function vermilion(',1)[1].split('function hairline(',1)[0]
         for token in ["clock", "motion.", "printDot", "disc("]:
             self.assertNotIn(token, mark)
+
+    def test_keyword_edition(self):
+        compiled = compile_keywords()
+        self.assertEqual(len(compiled["books"]), 6)
+        self.assertEqual(sum(len(group["works"]) for group in compiled["books"]), 18)
+        landscape = compiled["layout"][0]
+        self.assertTrue(all(400 < row[0][0] < 2200 and 200 < row[0][1] < 1160 for row in landscape))
+        html = build(edition="keywords").decode("utf-8")
+        self.assertIn("<title>词间</title>", html)
+        self.assertIn("yun.keywords.1.", html)
+        self.assertIn("松间月", html)
+        self.assertNotIn("yun.zhengshi.1.", html)
+        self.assertNotIn("<title>云深知处</title>", html)
+
+    def test_wenlun_edition(self):
+        compiled = compile_wenlun()
+        works = [work for group in compiled["books"] for work in group["works"]]
+        self.assertEqual(len(compiled["books"]), 9)
+        self.assertEqual(len(works), 148)
+        self.assertTrue(all(work.get("prose") for work in works))
+        self.assertEqual(len({work["title"] for work in works}), 148)
+        html = build(edition="wenlun").decode("utf-8")
+        self.assertIn("<title>古代文论</title>", html)
+        self.assertIn("yun.wenlun.1.", html)
+        self.assertIn("诗言志", html)
+        self.assertIn("境界需要情感真实", html)
+        self.assertNotIn("yun.zhengshi.1.", html)
+        self.assertNotIn("<title>云深知处</title>", html)
 
 
 if __name__ == "__main__":

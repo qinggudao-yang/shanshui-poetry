@@ -1,7 +1,7 @@
 // Offline entry point. Use the real renderer for glyph addresses, including
 // the two rows shared by adjacent tiers. No application startup is required.
 import { typesetAtlas } from '../render/glyph-atlas.js';
-import { fontLibrary } from '../poetry/font.js';
+import { fontLibrary } from '../edition/font.js';
 import { engrave } from './engrave.js';
 import { bakedFaces, engravingMetrics, tierStrips } from './strips.js';
 

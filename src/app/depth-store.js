@@ -1,9 +1,9 @@
 import { deep, topScene, isPoemScene } from './depth-state.js';
 import { isNarrowViewport } from '../shared/geometry.js';
 import { READING_DELAY } from '../engine/opening.ts';
-import { legacyLine } from '../poetry/legacy-position.js';
+import { legacyLine } from '../edition/legacy-position.js';
 import { stage, motion, preferences, viewState } from './session.js';
-import { N } from '../poetry/library.js';
+import { N } from '../edition/library.js';
 
 /** @param {WorldNode} a */
 function makeScene(a, selected = -1) {

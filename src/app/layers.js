@@ -17,11 +17,11 @@ import {
   viewState,
 } from './session.js';
 import { darkSpot, canvasContext, disc, line, stroke } from '../art/drawing.js';
-import { echoLine } from '../poetry/flow.js';
-import { N } from '../poetry/library.js';
-import { readingMargin, clearReading } from '../poetry/gloss.js';
-import { mapEtchings } from '../poetry/signs.js';
-import { hoveredArt } from '../poetry/wake.js';
+import { echoLine } from '../edition/flow.js';
+import { N } from '../edition/library.js';
+import { readingMargin, clearReading } from '../edition/gloss.js';
+import { mapEtchings } from '../edition/signs.js';
+import { hoveredArt } from '../edition/wake.js';
 import { closeNodes, drawClose } from './compositor.js';
 import { PI, abs, cos, hypot, min, mix, sin } from '../shared/math.js';
 

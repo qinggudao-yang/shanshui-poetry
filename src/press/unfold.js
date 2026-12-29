@@ -1,6 +1,6 @@
 import { activeSheet, letterSlots, inkSlot } from './composition.js';
 import { viewState, motion } from '../app/session.js';
-import { offsetAt } from '../poetry/verse-layout.js';
+import { offsetAt } from '../edition/verse-layout.js';
 import { min, max, clamp, ease, hypot } from '../shared/math.js';
 import { canvasContext, darkSpot } from '../art/drawing.js';
 import { T } from '../art/paint.js';

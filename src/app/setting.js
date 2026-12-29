@@ -6,7 +6,8 @@ import { $, display, preferences, loop, front } from './session.js';
 import { initIndex } from './map.js';
 import { scheduleSave } from './records.js';
 import { setHover } from './hover.js';
-import { requestPlate } from '../poetry/scenery.js';
+import { requestPlate } from '../edition/scenery.js';
+import { copy } from '../edition/copy.js';
 
 export function changed() {
   syncStudio();
@@ -84,7 +85,7 @@ export function typeOptions() {
   const b = document.createElement('button');
   b.className = 'tool';
   b.id = 'toStudio';
-  b.textContent = '卷面、字体与诗页　 ›';
+  b.textContent = copy.studioEntry;
   b.onclick = openStudio;
   $('motion').before(b);
 }

@@ -27,7 +27,7 @@ export function tracePlace(a, returning = false) {
   }
 }
 
-/** @param {boolean} blocked @param {typeof import("../poetry/flow.js").echoLine} stroke */
+/** @param {boolean} blocked @param {typeof import("../edition/flow.js").echoLine} stroke */
 export function showPlace(blocked, stroke) {
   if (!guide) return;
   const { a, x, y, born, last, returning } = guide;

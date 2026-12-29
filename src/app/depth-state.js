@@ -1,5 +1,5 @@
-import { adjacent } from '../poetry/catalogue.js';
-import { domains } from '../poetry/library.js';
+import { adjacent } from '../edition/catalogue.js';
+import { domains } from '../edition/library.js';
 
 export const OPEN_TIME = 720;
 /** @type {ReadingDepth} */

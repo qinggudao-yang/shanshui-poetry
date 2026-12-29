@@ -12,7 +12,7 @@ import { scheduleSave } from './records.js';
 import { motion, pointerState, preferences, viewState } from './session.js';
 import { zoomAt } from './viewState.js';
 import { wheelFactor as wheelGain } from '../engine/space.ts';
-import { stepPage } from '../poetry/folio.js';
+import { stepPage } from '../edition/folio.js';
 import { readingAt, wheelReading } from './reading.js';
 import { hypot } from '../shared/math.js';
 import { currentStroke, wheel, resetWheelOwner } from './input-state.js';

@@ -14,8 +14,8 @@ import { scheduleSave } from './records.js';
 import { $, journalState, motion, pointerState, preferences } from './session.js';
 import { togglePen, toggleWorld, undoInk, unpeek, updatePeek } from './tools.js';
 import { openTrail, stepTrail, trailKey } from './trail.js';
-import { stepPage } from '../poetry/folio.js';
-import { domains } from '../poetry/library.js';
+import { stepPage } from '../edition/folio.js';
+import { domains } from '../edition/library.js';
 import { arrows, endDrag } from './input-state.js';
 import { releaseOpening } from './input-wheel.js';
 
