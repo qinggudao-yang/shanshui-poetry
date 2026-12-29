@@ -1,7 +1,7 @@
-import { N } from '../poetry/library.js';
+import { N } from '../edition/library.js';
 import { MW, MH } from '../app/session.js';
-import { riverAtlas } from '../poetry/rivers.js';
-import { currents } from '../poetry/currents.js';
+import { riverAtlas } from '../edition/rivers.js';
+import { currents } from '../edition/currents.js';
 export { composeAtlas };
 // All coordinates are world units. The poem book, its spatial index and the camera stay immutable here.
 // 1 poet, 2 title, 4 anthologised verse, 8 other verse. 15 retains the original imprint.

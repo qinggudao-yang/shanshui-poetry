@@ -1,5 +1,5 @@
 import { hi, journalState, motion, pointerState } from './session.js';
-import { N, coupletPeer, near } from '../poetry/library.js';
+import { N, coupletPeer, near } from '../edition/library.js';
 
 /** @param {WorldNode} a */
 function personal(a) {

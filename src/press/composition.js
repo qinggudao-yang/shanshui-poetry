@@ -1,8 +1,8 @@
 import { display, preferences } from '../app/session.js';
 import { T } from '../art/paint.js';
 import { composeReading } from './layout.js';
-import { createReadingKey, visibleCells } from '../poetry/verse-layout.js';
-import { fontLibrary } from '../poetry/font.js';
+import { createReadingKey, visibleCells } from '../edition/verse-layout.js';
+import { fontLibrary } from '../edition/font.js';
 import { runFace, typeOptics, printInk } from './optics.js';
 import { silkTone } from '../winter/treat.js';
 

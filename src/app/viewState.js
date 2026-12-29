@@ -4,7 +4,7 @@ import { deep } from './depth-state.js';
 import { stage, loop, display, front, motion, viewState } from './session.js';
 import { trail } from './trail-state.js';
 import { canvasContext } from '../art/drawing.js';
-import { lookup } from '../poetry/library.js';
+import { lookup } from '../edition/library.js';
 
 let onResize = () => {}, scheduleSave = () => {};
 /** @param {ViewHandlers} handlers */

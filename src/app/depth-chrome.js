@@ -2,11 +2,11 @@ import { required } from '../shared/required.js';
 import { deep, topScene } from './depth-state.js';
 import { isNarrowViewport } from '../shared/geometry.js';
 import { reverseReading } from '../press/motion.js';
-import { shelfStart } from '../poetry/catalogue.js';
+import { shelfStart } from '../edition/catalogue.js';
 import { journalState, $, MH, MW, pointerState, viewState } from './session.js';
 import { closestPointTo } from './projection.js';
 import { owners } from '../engine/space.ts';
-import { domains } from '../poetry/library.js';
+import { domains } from '../edition/library.js';
 import { hypot } from '../shared/math.js';
 
 /** @type {string[]} */

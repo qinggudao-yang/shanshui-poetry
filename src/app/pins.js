@@ -8,8 +8,8 @@ import { ring, wire } from './layers.js';
 import { scheduleSave } from './records.js';
 import { journalState, motion, pointerState, preferences, viewState } from './session.js';
 import { canvasContext, disc, line, stroke } from '../art/drawing.js';
-import { N, cue, lineage } from '../poetry/library.js';
-import { SONG, UI, txt } from '../poetry/typography.js';
+import { N, cue, lineage } from '../edition/library.js';
+import { SONG, UI, txt } from '../edition/typography.js';
 import { PI, clamp, cos, ease, min, mix, sin } from '../shared/math.js';
 
 const pinLimit = 6;

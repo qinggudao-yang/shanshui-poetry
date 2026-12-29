@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from build import build, read, validate, cached_atlas, compile_edition
+from build import build, read, validate, cached_atlas, compile_edition, compile_keywords
 
 
 class TestBook(unittest.TestCase):
@@ -83,6 +83,19 @@ class TestBook(unittest.TestCase):
         mark = ''.join(marks) + read(ROOT/"src/poetry/marginalia.js").split('function vermilion(',1)[1].split('function hairline(',1)[0]
         for token in ["clock", "motion.", "printDot", "disc("]:
             self.assertNotIn(token, mark)
+
+    def test_keyword_edition(self):
+        compiled = compile_keywords()
+        self.assertEqual(len(compiled["books"]), 6)
+        self.assertEqual(sum(len(group["works"]) for group in compiled["books"]), 18)
+        landscape = compiled["layout"][0]
+        self.assertTrue(all(400 < row[0][0] < 2200 and 200 < row[0][1] < 1160 for row in landscape))
+        html = build(edition="keywords").decode("utf-8")
+        self.assertIn("<title>词间</title>", html)
+        self.assertIn("yun.keywords.1.", html)
+        self.assertIn("松间月", html)
+        self.assertNotIn("yun.zhengshi.1.", html)
+        self.assertNotIn("<title>云深知处</title>", html)
 
 
 if __name__ == "__main__":

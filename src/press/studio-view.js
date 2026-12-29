@@ -1,12 +1,13 @@
 import { required } from '../shared/required.js';
 import { preferences, $ } from '../app/session.js';
 import { atlasConfig } from './atlas.js';
-import { pairings, pressRoles, fontLibrary } from '../poetry/font.js';
+import { pairings, pressRoles, fontLibrary } from '../edition/font.js';
 import { ensureFace } from './faces.js';
 import { topScene, mounted } from '../app/depth-state.js';
 import { activeSheet, inkSlot } from './composition.js';
 import { min, clamp } from '../shared/math.js';
-import { textsInWorld } from '../poetry/library.js';
+import { textsInWorld } from '../edition/library.js';
+import { copy } from '../edition/copy.js';
 import { typeOptics } from './optics.js';
 import { T } from '../art/paint.js';
 import { studio, permanentFont } from './studio-state.js';
@@ -101,7 +102,7 @@ function syncStudio() {
     });
     const poem = topScene()?.a,
       sample = poem?.l === 1 ? poem : examplePoem();
-    const glyphs = [sample.p.n, sample.n, sample.k[0]?.n || '云深知处'];
+    const glyphs = [sample.p.n, sample.n, sample.k[0]?.n || copy.title];
     const text = Array.from(glyphs[[0, 1, 2, 1, 0, 2][studio.role]]).slice(0, 3).join('');
     for (const b of $('letterChoice').children) {
       const sample = b.firstElementChild;

@@ -1,18 +1,18 @@
 import { required } from '../shared/required.js';
 import { abs } from '../shared/math.js';
-import { specimen } from '../poetry/specimens.js';
+import { specimen } from '../edition/specimens.js';
 import { invalidateInk, invalidateTheme } from './invalidation.js';
 import { mod } from '../engine/space.ts';
 import { toast } from './feedback.js';
 import { scheduleSave } from './records.js';
-import { etchTrail } from '../poetry/ridge.js';
+import { etchTrail } from '../edition/ridge.js';
 import { trail } from './trail-state.js';
 import { topScene, deep } from './depth-state.js';
-import { resetPlates, requestPlate } from '../poetry/scenery.js';
-import { resetSigns } from '../poetry/signs.js';
+import { resetPlates, requestPlate } from '../edition/scenery.js';
+import { resetSigns } from '../edition/signs.js';
 import { $, drift, pointerState, loop } from './session.js';
 import { setPaint, rgba, T } from '../art/paint.js';
-import { THEME_ORDER, THEMES } from '../poetry/palettes.js';
+import { THEME_ORDER, THEMES } from '../edition/palettes.js';
 // A lit limb and an elliptical terminator, one phase for each paper.
 /** @param {number} index */
 function moonPhase(index) {

@@ -1,6 +1,6 @@
 import { preferences } from '../app/session.js';
 import { atlasConfig } from './atlas.js';
-import { pressRoles, fontLibrary } from '../poetry/font.js';
+import { pressRoles, fontLibrary } from '../edition/font.js';
 import { zoomStops } from './zoom-rule.js';
 
 const studio = {

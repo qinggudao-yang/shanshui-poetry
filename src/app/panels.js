@@ -13,7 +13,8 @@ import { pin, missingSlots } from './pins.js';
 import { scheduleSave, storeState } from './records.js';
 import { loop, $, front, journalState, pointerState, preferences, searchState } from './session.js';
 import { unpeek } from './tools.js';
-import { N, domains } from '../poetry/library.js';
+import { N, domains } from '../edition/library.js';
+import { copy } from '../edition/copy.js';
 
 /** @type {Animation|null} */
 let folding;
@@ -74,7 +75,7 @@ function panel(type, title, html, { onClose } = {}) {
     html;
   if (slip) {
     box.prepend($('slipMargin').content.cloneNode(true));
-    $('slipTitle').textContent = type === 'search' ? '寻诗' : '收藏';
+    $('slipTitle').textContent = type === 'search' ? copy.searchTitle : '收藏';
     box.setAttribute('aria-labelledby', 'slipTitle');
   }
   $('cancel').onclick = closePanel;
@@ -118,7 +119,11 @@ function row(a) {
 function openSearch() {
   panel(
     'search',
-    '<input type="text" autocomplete="off" placeholder="诗人、篇名、诗句" id="query" aria-label="查找历代名家、篇名或诗句" aria-controls="matches">' +
+    '<input type="text" autocomplete="off" placeholder="' +
+      copy.searchPlaceholder +
+      '" id="query" aria-label="' +
+      copy.searchLabel +
+      '" aria-controls="matches">' +
       '<output id="count" for="query"></output>',
     '<div id="matches" role="group" aria-label="检索结果"></div>',
   );
@@ -174,7 +179,7 @@ function openSearch() {
     count.textContent = all.length ? all.length + (searchState.query ? ' 条' : ' 家') : '';
     if (!all.length) {
       const none = document.createElement('p');
-      none.textContent = '未寻得相应诗文';
+      none.textContent = copy.searchEmpty;
       list.append(none);
     }
   }

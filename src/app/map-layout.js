@@ -2,7 +2,7 @@ import { required } from '../shared/required.js';
 import { atlasState } from '../press/atlas.js';
 import { stage, display, hi, journalState, motion, viewState } from './session.js';
 import { projectPoint } from './projection.js';
-import { N } from '../poetry/library.js';
+import { N } from '../edition/library.js';
 import { clamp, ease, max, min } from '../shared/math.js';
 
 let visibleStep = 0;

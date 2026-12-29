@@ -27,7 +27,7 @@ import { openTrail } from './trail.js';
 import { trail } from './trail-state.js';
 import { constrain, size, zoomAt } from './viewState.js';
 import { readingAt, dragReading, releaseReading } from './reading.js';
-import { addWake, silkField } from '../poetry/wake.js';
+import { addWake, silkField } from '../edition/wake.js';
 import { bootRenderer, fallbackRenderer } from './compositor.js';
 import { hypot, max } from '../shared/math.js';
 import { bindKeys } from './input-keys.js';

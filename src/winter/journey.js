@@ -13,14 +13,15 @@ import {
 } from '../app/session.js';
 import { mounted, deep, enterNode, topScene } from '../app/depth.js';
 import { arrows } from '../app/input-state.js';
-import { N } from '../poetry/library.js';
+import { N, textsInWorld } from '../edition/library.js';
+import { copy } from '../edition/copy.js';
 import { hypot, mix, min, max, ease, exp, clamp, sin, PI, cos, TAU, abs } from '../shared/math.js';
-import { currents } from '../poetry/currents.js';
+import { currents } from '../edition/currents.js';
 import { setHover } from '../app/hover.js';
-import { clearReading } from '../poetry/gloss.js';
+import { clearReading } from '../edition/gloss.js';
 import { tracePlace } from '../app/wayfinding.js';
 import { stopDrift } from '../app/edge.js';
-import { requestPlate } from '../poetry/scenery.js';
+import { requestPlate } from '../edition/scenery.js';
 import { canvasContext } from '../art/drawing.js';
 import { T } from '../art/paint.js';
 export { firstVoyage, letter, journey, cinder, invite, harbour, flamePower };
@@ -46,7 +47,9 @@ function warmStart() {
     document.activeElement?.matches('input,textarea')
   )
     return;
-  const a = N.find((a) => a.l === 1 && a.n === '问刘十九' && a.p?.n === '白居易');
+  const a =
+    N.find((node) => node.l === 1 && node.n === copy.openingTitle && node.p?.n === copy.openingAuthor) ??
+    textsInWorld[0];
   if (!a || a.l !== 1) return;
   if (preferences.paused) {
     enterNode(a);

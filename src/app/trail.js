@@ -11,10 +11,10 @@ import { scheduleSave } from './records.js';
 import { $, hits, motion, pointerState, viewState } from './session.js';
 import { arrows } from './input-state.js';
 import { closestPointTo, constrain } from './viewState.js';
-import { shelfStart } from '../poetry/catalogue.js';
-import { N, domains } from '../poetry/library.js';
-import { etchTrail } from '../poetry/ridge.js';
-import { requestPlate } from '../poetry/scenery.js';
+import { shelfStart } from '../edition/catalogue.js';
+import { N, domains } from '../edition/library.js';
+import { etchTrail } from '../edition/ridge.js';
+import { requestPlate } from '../edition/scenery.js';
 import { abs, clamp, hypot } from '../shared/math.js';
 
 function takeVista() {

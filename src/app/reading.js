@@ -4,8 +4,8 @@ import { motion, pointerState, preferences } from './session.js';
 import { scheduleSave } from './records.js';
 import { blend } from './projection.js';
 import { clamp } from '../shared/math.js';
-import { lineAt, offsetAt, planReading } from '../poetry/verse-layout.js';
-import { fontLibrary } from '../poetry/font.js';
+import { lineAt, offsetAt, planReading } from '../edition/verse-layout.js';
+import { fontLibrary } from '../edition/font.js';
 
 /** @param {PoemScene} f @param {boolean} narrow */
 export function prepareReading(f, narrow, mini = false) {

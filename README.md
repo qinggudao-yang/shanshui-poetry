@@ -13,9 +13,10 @@ npm ci
 npm run check
 npm test
 python build.py
+python build.py --edition keywords
 ```
 
-用浏览器直接打开 `dist/index.html`（或同步副本 `dist/云深知处.html`），整张地图、八色纸墨、诗页排印与木刻版画工作线程全部离线运行，零外链依赖。
+用浏览器直接打开 `dist/index.html`（或同步副本 `dist/云深知处.html`），整张地图、八色纸墨、诗页排印与木刻版画工作线程全部离线运行，零外链依赖。关键词选本写到 `dist/keywords.html`，沿用同一套纸墨和交互。
 
 [下载最新版 v2.0.0-m8](https://github.com/qinggudao-yang/shanshui-poetry/releases/download/v2.0.0-m8/shanshui-poetry.html)
 

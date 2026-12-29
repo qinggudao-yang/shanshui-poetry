@@ -21,6 +21,7 @@ const plate = 'src/art/plate-worker.js';
 const font = 'src/press/font-worker.js';
 const entry = config.test ? 'tests/expose.js' : 'src/app/main.js';
 const define = { PREPRESS: String(config.press) };
+const copyFile = config.copy === 'keywords' ? 'src/edition/keywords.js' : 'src/edition/copy.js';
 function editionSource(plateCode, fontCode) {
   return [
     'export const FONT_WORKER=' + JSON.stringify(fontCode) + ';',
@@ -47,6 +48,14 @@ async function bundle() {
     setup(b) {
       b.onResolve({ filter: /^edition$/ }, () => ({ path: 'edition', namespace: 'inline' }));
       b.onLoad({ filter: /.*/, namespace: 'inline' }, () => ({ contents }));
+      b.onResolve({ filter: /(?:^|\/)edition\/copy\.js$/ }, () => ({
+        path: copyFile,
+        namespace: 'edition-copy',
+      }));
+      b.onLoad({ filter: /.*/, namespace: 'edition-copy' }, () => ({
+        contents: readFileSync(copyFile, 'utf8'),
+        loader: 'js',
+      }));
     },
   };
   return compile(entry, { plugins: [edition], define });
@@ -71,7 +80,12 @@ async function bundleWithFiles() {
   }
   try {
     writeFileSync(join(cwd, 'edition.js'), editionSource(compile(plate), compile(font)));
-    return compile(entry, '--alias:edition=./edition.js', '--define:PREPRESS=' + define.PREPRESS);
+    return compile(
+      entry,
+      '--alias:edition=./edition.js',
+      '--alias:../edition/copy.js=' + resolve(copyFile),
+      '--define:PREPRESS=' + define.PREPRESS,
+    );
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

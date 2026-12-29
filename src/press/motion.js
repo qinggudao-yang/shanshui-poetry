@@ -6,7 +6,7 @@ import { min, max, ease, mix, abs } from '../shared/math.js';
 import { canvasContext } from '../art/drawing.js';
 import { inkSlot, dotVerse } from './composition.js';
 import { previewSlot } from './unfold.js';
-import { fontLibrary } from '../poetry/font.js';
+import { fontLibrary } from '../edition/font.js';
 import { typeOptics, printInk } from './optics.js';
 import { T } from '../art/paint.js';
 import { silkTone } from '../winter/treat.js';

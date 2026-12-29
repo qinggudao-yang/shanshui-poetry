@@ -4,7 +4,7 @@ import { min, hypot, max, exp, clamp, abs, ease, rng, sin, mix } from '../shared
 import { reachQueue, createRunSubmitter } from '../render/reaches.js';
 import { deep, mounted } from '../app/depth-state.js';
 import { T } from '../art/paint.js';
-import { currents } from '../poetry/currents.js';
+import { currents } from '../edition/currents.js';
 import { winterForks } from './branches.js';
 import { atlasState } from '../press/atlas.js';
 import { createProgramLoader } from '../render/program.js';

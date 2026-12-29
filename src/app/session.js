@@ -1,4 +1,4 @@
-import { defaultFonts } from '../poetry/font.js';
+import { defaultFonts } from '../edition/font.js';
 import { Stage, FrameLoop } from '../engine/stage.ts';
 import { PeriodicPlane } from '../engine/space.ts';
 import { ease, min } from '../shared/math.js';

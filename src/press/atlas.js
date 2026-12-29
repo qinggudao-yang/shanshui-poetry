@@ -2,9 +2,9 @@ import { detailOnset } from '../shared/geometry.js';
 import { invalidateStyle, invalidateLayout } from '../app/invalidation.js';
 import { clamp, abs, ease, mix } from '../shared/math.js';
 import { motion, MW, MH, preferences, pointerState, stage, loop, $, drift } from '../app/session.js';
-import { N } from '../poetry/library.js';
+import { N } from '../edition/library.js';
 import { composeAtlas } from './packing.js';
-import { pressIndex, atlasRank } from '../poetry/cadence.js';
+import { pressIndex, atlasRank } from '../edition/cadence.js';
 import { deep, mounted } from '../app/depth-state.js';
 import { setHover } from '../app/hover.js';
 /** @type {Float32Array} */

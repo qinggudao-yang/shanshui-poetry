@@ -1,5 +1,5 @@
 import { letter } from '../winter/letter.js';
-import { chart } from '../poetry/overview.js';
+import { chart } from '../edition/overview.js';
 import { rgba, T } from '../art/paint.js';
 import { updateBar } from './commands.js';
 import { setHover } from './hover.js';
